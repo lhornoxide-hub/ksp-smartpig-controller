@@ -250,6 +250,118 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 }
 .flag-svg { width: 22px; height: 15px; display: block; border-radius: 2px; }
 
+/* Light Theme Navbar High-Contrast Overrides (WCAG AA) */
+body[data-theme="light"] .wr-nav {
+  background: #ffffff;
+  color: #0f172a;
+  border-bottom: 2px solid var(--accent);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+body[data-theme="light"] .wr-logo {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+body[data-theme="light"] .wr-brand-title { color: #0f172a; }
+body[data-theme="light"] .wr-brand-title span { color: var(--accent); }
+body[data-theme="light"] .wr-brand-sub { color: #475569; }
+body[data-theme="light"] .monitor-badge {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0369a1;
+}
+body[data-theme="light"] .wr-tabs {
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+}
+body[data-theme="light"] .wr-tab { color: #334155; }
+body[data-theme="light"] .wr-tab:hover { background: #cbd5e1; color: #0f172a; }
+body[data-theme="light"] .wr-tab.active {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.28);
+}
+body[data-theme="light"] .tool-btn {
+  background: #f1f5f9;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+body[data-theme="light"] .tool-btn:hover { background: #e2e8f0; color: #0f172a; }
+body[data-theme="light"] .tool-btn.active {
+  background: #dbeafe;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+}
+body[data-theme="light"] .wr-clock {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+body[data-theme="light"] .net-pill {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
+}
+body[data-theme="light"] .net-pill.degraded {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #b45309;
+}
+body[data-theme="light"] .net-pill.offline {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+body[data-theme="light"] .flag-group {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+body[data-theme="light"] .flag-btn:hover { background: #e2e8f0; }
+body[data-theme="light"] .flag-btn.active {
+  border-color: var(--accent);
+  background: #dbeafe;
+  box-shadow: none;
+}
+
+/* Expandable Asian Language Selector */
+.lang-more-wrap { position: relative; display: inline-flex; align-items: center; }
+.lang-more-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 26px; height: 26px; padding: 0 7px; border-radius: 5px;
+  background: rgba(255, 255, 255, 0.10); border: 1.5px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.lang-more-btn:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.lang-more-btn.active { background: rgba(79, 195, 247, 0.22); border-color: #4fc3f7; color: #fff; }
+.lang-more-btn .flag-svg { width: 18px; height: 12px; border-radius: 2px; }
+.lang-popover {
+  position: absolute; top: calc(100% + 8px); right: 0;
+  width: 268px; max-width: calc(100vw - 20px); max-height: 70vh; overflow-y: auto;
+  padding: 8px; border-radius: 12px;
+  background: var(--bg-2); border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-lg); z-index: 650; display: none;
+}
+.lang-more-wrap.open .lang-popover { display: block; }
+.lang-pop-hdr {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.4px; color: var(--accent-bright);
+  padding: 4px 8px 6px; text-transform: uppercase; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+}
+.lang-pop-item {
+  width: 100%; min-height: 34px; display: flex; align-items: center; gap: 9px;
+  padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+  background: transparent; color: var(--text); text-align: left; font-size: 13px; line-height: 1.45;
+}
+.lang-pop-item:hover { background: var(--bg-3); }
+.lang-pop-item.active { background: rgba(2, 132, 199, 0.18); border-color: var(--accent); font-weight: 700; }
+.lang-pop-item .flag-svg { width: 22px; height: 15px; flex-shrink: 0; border-radius: 2px; }
+.lang-pop-names { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lang-pop-native { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lang-pop-en { font-size: 11px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lang-pop-code { font-size: 11px; font-weight: 800; color: var(--accent-bright); flex-shrink: 0; }
+body[data-theme="light"] .lang-more-btn { background: #ffffff; border-color: #cbd5e1; color: #1e293b; }
+body[data-theme="light"] .lang-more-btn:hover { background: #e2e8f0; color: #0f172a; }
+body[data-theme="light"] .lang-more-btn.active { background: #dbeafe; border-color: var(--accent); color: #1d4ed8; }
+html[lang="my"], html[lang="km"], html[lang="lo"] { line-height: 1.55; }
+
 @keyframes pulseLive { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
 @keyframes pulseCrit {
   0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
@@ -502,7 +614,8 @@ body[data-theme="light"] .nm-chip { color: #15803d; background: #dcfce7; border-
 .bc-alarm-note {
   font-size: 12px; font-weight: 700; padding: 5px 8px; border-radius: 6px;
   background: var(--crit-bg); color: var(--crit); border: 1px solid var(--crit-bd);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: normal; line-height: 1.38;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .bc-alarm-note.warn {
   background: var(--warn-bg); color: var(--warn); border-color: var(--warn-bd);
@@ -903,7 +1016,7 @@ body[data-theme="light"] .hfr-name { color: #b45309; }
 
 </style>
 </head>
-<body data-theme="dark">
+<body data-theme="light">
 
 <!-- ===================== TOP NAVIGATION ===================== -->
 <header class="wr-nav">
@@ -980,6 +1093,10 @@ body[data-theme="light"] .hfr-name { color: #b45309; }
           <circle cx="7.5" cy="5" r="2.6" fill="#FFFFFF"/>
         </svg>
       </button>
+      <div class="lang-more-wrap" id="langMoreWrap">
+        <button type="button" class="lang-more-btn" id="btnLangMore" title="Asian Languages">🌐 ▾</button>
+        <div class="lang-popover" id="langPopover"></div>
+      </div>
     </div>
     <button class="tool-btn" id="btnTheme" title="สลับธีมมืด/สว่าง">🌙</button>
     <button class="tool-btn" id="btnSound" title="เปิด/ปิดเสียงเตือน">🔊</button>
@@ -1021,7 +1138,7 @@ body[data-theme="light"] .hfr-name { color: #b45309; }
 
       <div class="filter-group">
         <select class="f-select" id="selZoneFilter">
-          <option value="all">ทุกโซน (All Zones)</option>
+          <option value="all" data-t="flt.allZones">ทุกโซน (All Zones)</option>
           <option value="Zone A">Zone A</option>
           <option value="Zone B">Zone B</option>
           <option value="Zone C">Zone C</option>
@@ -1057,30 +1174,30 @@ body[data-theme="light"] .hfr-name { color: #b45309; }
           <span>🚨</span><span data-t="al.centerTitle">ศูนย์แจ้งเตือน Alarm ทั้งฟาร์ม</span>
         </div>
         <div class="filter-group">
-          <button class="btn btn-sm" id="btnSilenceAlarms">🔇 ปิดเสียงเตือน</button>
-          <button class="btn btn-sm btn-ok" id="btnAckAll">✅ รับทราบทั้งหมด</button>
-          <button class="btn btn-sm btn-warn" id="btnTestAlarm">🧪 ทดสอบ Alarm</button>
-          <button class="btn btn-sm btn-primary" id="btnExportAlarms">⬇️ Export CSV</button>
+          <button class="btn btn-sm" id="btnSilenceAlarms" data-t="al.silence">🔇 ปิดเสียงเตือน</button>
+          <button class="btn btn-sm btn-ok" id="btnAckAll" data-t="al.ackAll">✅ รับทราบทั้งหมด</button>
+          <button class="btn btn-sm btn-warn" id="btnTestAlarm" data-t="al.test">🧪 ทดสอบ Alarm</button>
+          <button class="btn btn-sm btn-primary" id="btnExportAlarms" data-t="btn.exportCsv">⬇️ Export CSV</button>
         </div>
       </div>
 
       <div class="filter-bar" style="margin-bottom:12px;">
         <div class="filter-group" id="alarmStateTabs">
-          <button class="f-chip active" data-astate="open">กำลังแจ้งเตือน (Active & Ack)</button>
-          <button class="f-chip" data-astate="active">ยังไม่รับทราบ (Unacked)</button>
-          <button class="f-chip" data-astate="resolved">ประวัติที่ปิดแล้ว (History)</button>
-          <button class="f-chip" data-astate="all">ทั้งหมด</button>
+          <button class="f-chip active" data-astate="open" data-t="al.tabOpen">กำลังแจ้งเตือน (Active &amp; Ack)</button>
+          <button class="f-chip" data-astate="active" data-t="al.tabActive">ยังไม่รับทราบ (Unacked)</button>
+          <button class="f-chip" data-astate="resolved" data-t="al.tabResolved">ประวัติที่ปิดแล้ว (History)</button>
+          <button class="f-chip" data-astate="all" data-t="flt.all">ทั้งหมด</button>
         </div>
         <div class="filter-group">
           <select class="f-select" id="selAlarmSeverity">
-            <option value="all">ทุกระดับความรุนแรง</option>
-            <option value="critical">🔴 Critical</option>
-            <option value="warning">🟡 Warning</option>
+            <option value="all" data-t="al.allSev">ทุกระดับความรุนแรง</option>
+            <option value="critical" data-t="flt.critical">🔴 Critical</option>
+            <option value="warning" data-t="flt.warning">🟡 Warning</option>
           </select>
           <select class="f-select" id="selAlarmBarn">
-            <option value="all">ทุกโรงเรือน</option>
+            <option value="all" data-t="al.allBarns">ทุกโรงเรือน</option>
           </select>
-          <input class="f-input" type="text" id="inpAlarmSearch" placeholder="ค้นหา Alarm...">
+          <input class="f-input" type="text" id="inpAlarmSearch" placeholder="ค้นหา Alarm..." data-t-ph="al.searchPh">
         </div>
       </div>
 
@@ -1098,10 +1215,10 @@ body[data-theme="light"] .hfr-name { color: #b45309; }
       </div>
       <div class="filter-group no-print">
         <select class="f-select" id="selSumBarn">
-          <option value="all">ทุกโรงเรือน (ภาพรวมทั้งฟาร์ม)</option>
+          <option value="all" data-t="sum.allBarnsOpt">ทุกโรงเรือน (ภาพรวมทั้งฟาร์ม)</option>
         </select>
-        <button class="btn btn-primary" id="btnExportSummary">⬇️ Export CSV</button>
-        <button class="btn" id="btnPrintSummary">🖨️ พิมพ์รายงาน</button>
+        <button class="btn btn-primary" id="btnExportSummary" data-t="btn.exportCsv">⬇️ Export CSV</button>
+        <button class="btn" id="btnPrintSummary" data-t="btn.print">🖨️ พิมพ์รายงาน</button>
       </div>
     </div>
 
@@ -1140,21 +1257,21 @@ body[data-theme="light"] .hfr-name { color: #b45309; }
     <div class="summary-grid-3">
       <div class="panel">
         <div class="panel-head">
-          <div class="panel-title">🌡️ เปรียบเทียบอุณหภูมิรายโรงเรือนเทียบเป้าหมาย (°C)</div>
+          <div class="panel-title">🌡️ <span data-t="sum.chartTemp">เปรียบเทียบอุณหภูมิรายโรงเรือนเทียบเป้าหมาย (°C)</span></div>
         </div>
         <div class="bar-list" id="chartTempCompare"></div>
       </div>
 
       <div class="panel">
         <div class="panel-head">
-          <div class="panel-title">🌾 ระดับอาหารในไซโลรายโรงเรือน (%)</div>
+          <div class="panel-title">🌾 <span data-t="sum.chartSilo">ระดับอาหารในไซโลรายโรงเรือน (%)</span></div>
         </div>
         <div class="bar-list" id="chartSiloOnly"></div>
       </div>
 
       <div class="panel">
         <div class="panel-head">
-          <div class="panel-title">⚡ กำลังไฟฟ้ารายโรงเรือน (kW)</div>
+          <div class="panel-title">⚡ <span data-t="sum.chartPower">กำลังไฟฟ้ารายโรงเรือน (kW)</span></div>
         </div>
         <div class="bar-list" id="chartPowerOnly"></div>
       </div>
@@ -1162,14 +1279,14 @@ body[data-theme="light"] .hfr-name { color: #b45309; }
 
     <div class="panel">
       <div class="panel-head">
-        <div class="panel-title">📈 แนวโน้มอุณหภูมิเฉลี่ย ความชื้นเฉลี่ย และกำลังไฟฟ้ารวมทั้งฟาร์ม (24 ชม.)</div>
+        <div class="panel-title">📈 <span data-t="sum.chart24h">แนวโน้มอุณหภูมิเฉลี่ย ความชื้นเฉลี่ย และกำลังไฟฟ้ารวมทั้งฟาร์ม (24 ชม.)</span></div>
       </div>
       <div class="uplot-wrap" id="farmTrendChart"></div>
     </div>
 
     <div class="panel">
       <div class="panel-head">
-        <div class="panel-title">📋 ตารางสรุปข้อมูลเปรียบเทียบทุกโรงเรือน (คลิกแถวเพื่อดูรายละเอียด)</div>
+        <div class="panel-title">📋 <span data-t="sum.tableTitle">ตารางสรุปข้อมูลเปรียบเทียบทุกโรงเรือน (คลิกแถวเพื่อดูรายละเอียด)</span></div>
         <span style="font-size:12.5px;color:var(--text-mute);" id="sumStageBadges"></span>
       </div>
       <div class="table-wrap">
@@ -1262,6 +1379,50 @@ body[data-theme="light"] .hfr-name { color: #b45309; }
           <div class="form-field">
             <label data-t="set.offlineSec">PLC Offline Timeout (วินาที)</label>
             <input type="number" step="5" min="10" max="300" id="setOfflineSec">
+          </div>
+          <div class="form-field" style="grid-column: 1 / -1; background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;">
+            <div style="font-weight: 800; font-size: 13px; margin-bottom: 4px; color: var(--accent);">Hardware Spec — Feed Motor CT (Auger / Chain Feeder)</div>
+            <div style="font-size: 12px; color: var(--text-dim); line-height: 1.55;">
+              <b>Model:</b> Dwyer CCT40-100 (Split-Core AC Current Transducer) · <b>Range:</b> 0–10 A AC (10A Jumper) · <b>Output:</b> 4–20 mA DC (2-Wire Loop-Powered, 24 VDC)<br>
+              <b>Load:</b> DOL Contactor · <b>PLC Scaling:</b> 4.00 mA = 0.00 A, 20.00 mA = 10.00 A · <b>Wire Break / Sensor Fault:</b> &lt; 3.60 mA
+            </div>
+          </div>
+          <div class="form-field">
+            <label data-t="set.feedBaseA">Feed CT Baseline Current (A)</label>
+            <input type="number" step="0.05" min="0.5" max="9.5" id="setFeedBaseA">
+            <span class="form-hint" data-t="set.feedBaseAHint">ค่าปกติมอเตอร์อาหาร (~2.90 A)</span>
+          </div>
+          <div class="form-field">
+            <label data-t="set.feedWarnPct">Feed CT Warning (+%)</label>
+            <input type="number" step="1" min="5" max="50" id="setFeedWarnPct">
+            <span class="form-hint" data-t="set.feedWarnHint">แจ้งเตือนเมื่อเกิน Baseline +15%</span>
+          </div>
+          <div class="form-field">
+            <label data-t="set.feedCritPct">Feed CT Critical (+%)</label>
+            <input type="number" step="1" min="10" max="80" id="setFeedCritPct">
+            <span class="form-hint" data-t="set.feedCritHint">วิกฤตเมื่อเกิน Baseline +20%</span>
+          </div>
+          <div class="form-field" style="grid-column: 1 / -1; background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;">
+            <div style="font-weight: 800; font-size: 13px; margin-bottom: 4px; color: var(--accent);">Hardware Spec — Water Flow Meter (WF / WD)</div>
+            <div style="font-size: 12px; color: var(--text-dim); line-height: 1.55;">
+              <b>Model:</b> Pulse Water Meter DN25 (Reed Switch / Hall Effect · IP68) · <b>Pipe / Range:</b> DN25 (1") · 0.05–7.0 m³/h (0.8–115 L/min)<br>
+              <b>Output:</b> Dry-Contact Pulse (24 VDC DI) · <b>PLC Scaling:</b> 1 Pulse = 1.0 L (WF: L/min, WD: L/day) · <b>Normal Water:Feed:</b> 2.0–3.0 L/kg
+            </div>
+          </div>
+          <div class="form-field">
+            <label data-t="set.waterScale">Water Meter Scale (L/Pulse)</label>
+            <input type="number" step="0.1" min="0.1" max="10" id="setWaterLPulse">
+            <span class="form-hint" data-t="set.waterScaleHint">ค่ามาตรฐาน 1.0 L/Pulse (DN25)</span>
+          </div>
+          <div class="form-field">
+            <label data-t="set.waterLow">Water:Feed Ratio ต่ำกว่า (L/kg)</label>
+            <input type="number" step="0.1" min="1.0" max="3.0" id="setWaterRatioLow">
+            <span class="form-hint" data-t="set.waterLowHint">เตือนสุกรกินน้ำน้อย / วาล์วปิด (&lt; 1.8)</span>
+          </div>
+          <div class="form-field">
+            <label data-t="set.waterHigh">Water:Feed Ratio สูงกว่า (L/kg)</label>
+            <input type="number" step="0.1" min="2.5" max="6.0" id="setWaterRatioHigh">
+            <span class="form-hint" data-t="set.waterHighHint">เตือนท่อรั่ว / จุกน้ำค้าง (&gt; 3.5)</span>
           </div>
         </div>
       </div>
@@ -1558,10 +1719,18 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
         siloWarnPct:  20,      // % remaining
         siloCritPct:  10,      // % remaining
         mortalityWarnPct: 3.0, // %
-        offlineSec:   30       // seconds
+        offlineSec:   30,      // seconds
+        feedBaseA:    2.90,    // Baseline current (A) — Dwyer CCT40-100
+        feedWarnPct:  15,      // Warning > Baseline +15%
+        feedCritPct:  20,      // Critical > Baseline +20%
+        feedFaultMa:  3.60,    // Wire Break / Sensor Fault < 3.60 mA
+        waterLPulse:  1.0,     // Pulse Water Meter DN25 (1 Pulse = 1.0 L)
+        waterRatioLow: 1.8,    // Water:Feed ratio low warning (L/kg)
+        waterRatioHigh: 3.5,   // Water:Feed ratio high / leak warning (L/kg)
+        waterLeakLpm: 25       // Continuous high flow leak threshold (L/min)
       },
       display: {
-        theme: 'dark',         // 'dark' | 'light'
+        theme: 'light',        // 'light' | 'dark'
         soundEnabled: true,
         autoCycleSec: 0,       // 0 = off, 15, 30, 60
         refreshSec: 2,         // 2, 5, 10
@@ -1722,37 +1891,76 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
       status: 'normal', // 'normal' | 'warning' | 'critical' | 'offline'
       activeAlarms: [],
       feedDrive: buildFeedDriveStatus(spec.id, age),
+      waterMeter: buildWaterMeterStatus(spec.id, waterTodayL, feedToday),
       maint: buildMaintStatus(spec.id, age, fansTotal),
       history24h: buildInitial24hHistory(tgt, tempIn, rh, powerKw)
     };
   }
 
+  function ampsToMa(amps) {
+    return +(4.0 + (Math.max(0, Math.min(10, Number(amps) || 0)) / 10.0) * 16.0).toFixed(2);
+  }
+
   function buildFeedDriveStatus(barnId, ageDays) {
     var num = parseInt(String(barnId || '').replace(/\D+/g, ''), 10) || 1;
-    var augerBaseA = 2.85;
-    var augerCurA  = r1(augerBaseA + ((num % 3) * 0.04));
-    var chainBaseA = 3.10;
-    // Demo: H-04 & H-08 show elevated Chain Feeder current (+18% to +22%) indicating bearing/tension wear
+    var augerBaseA = 2.90;
+    var augerCurA  = +(augerBaseA + ((num % 3) * 0.04)).toFixed(2);
+    var chainBaseA = 2.90;
+    // Demo: H-04 (+17% warn) & H-08 (+22% crit) show elevated Chain Feeder current indicating bearing/tension wear
     // H-11 shows Motor RUN with CT Under-Current / Load Cell No-Flow (0.1 kg/min -> bridging / gate closed)
     var isNoFlowDemo = (num === 11);
-    var chainBump = (num === 4) ? 0.58 : ((num === 8) ? 0.66 : (isNoFlowDemo ? -1.85 : ((num % 4) * 0.04)));
+    var chainBump = (num === 4) ? 0.50 : ((num === 8) ? 0.64 : (isNoFlowDemo ? -1.85 : ((num % 4) * 0.04)));
     var chainCurA  = +(chainBaseA + chainBump).toFixed(2);
     var chainDiffPct = Math.round(((chainCurA - chainBaseA) / chainBaseA) * 1000) / 10;
+    var augerMa = ampsToMa(augerCurA);
+    var chainMa = ampsToMa(chainCurA);
+    var sensorFault = (chainMa < 3.60 || augerMa < 3.60);
     var flowKgMin = isNoFlowDemo ? 0.10 : r1(7.8 + (num % 3) * 0.4);
     var chainSwitchOk = true;
     var endSensorOk = !isNoFlowDemo;
-    var status = (chainDiffPct >= 35 || isNoFlowDemo) ? 'critical' : (chainDiffPct >= 15 ? 'warning' : 'normal');
+    var status = (sensorFault || chainDiffPct >= 20 || isNoFlowDemo) ? 'critical' : (chainDiffPct >= 15 ? 'warning' : 'normal');
     return {
+      sensorModel: 'Dwyer CCT40-100',
+      sensorRange: '0–10A | 4–20mA',
       augerBaseA: augerBaseA,
       augerCurA: augerCurA,
+      augerMa: augerMa,
       chainBaseA: chainBaseA,
       chainCurA: chainCurA,
+      chainMa: chainMa,
       chainDiffPct: chainDiffPct,
+      sensorFault: sensorFault,
       flowKgMin: flowKgMin,
       chainSwitchOk: chainSwitchOk,
       endSensorOk: endSensorOk,
       noFlowFault: isNoFlowDemo,
       underCurrentFault: chainCurA < chainBaseA * 0.45,
+      status: status
+    };
+  }
+
+  function buildWaterMeterStatus(barnId, waterTodayL, feedTodayKg) {
+    var num = parseInt(String(barnId || '').replace(/\D+/g, ''), 10) || 1;
+    var dailyL = Math.max(0, Math.round(waterTodayL || 0));
+    var feedKg = Math.max(1, Number(feedTodayKg) || 1);
+    var ratioLkg = +(dailyL / feedKg).toFixed(2);
+    // Live flow WF (L/min) proportional to daily usage (~8–16 L/min during daytime)
+    var flowLpm = +(Math.max(1.2, (dailyL / 720) * (0.85 + (num % 4) * 0.12))).toFixed(1);
+    var lPerPulse = 1.0;
+    var pulsesToday = Math.round(dailyL / lPerPulse);
+    var leakFault = flowLpm >= 25 || ratioLkg > 3.5;
+    var lowFault = ratioLkg < 1.8;
+    var status = leakFault ? 'warning' : (lowFault ? 'warning' : 'normal');
+    return {
+      sensorModel: 'Pulse Water Meter DN25',
+      sensorSpec: 'DN25 (1") · 1 L/Pulse · 24VDC DI (IP68)',
+      lPerPulse: lPerPulse,
+      flowLpm: flowLpm,
+      dailyL: dailyL,
+      pulsesToday: pulsesToday,
+      ratioLkg: ratioLkg,
+      leakFault: leakFault,
+      lowFault: lowFault,
       status: status
     };
   }
@@ -2118,8 +2326,71 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
         }
 
         // Auger / Chain Feeder Motor Current, Bearing Wear & Load Cell No-Flow Detection
+        if (b.waterMeter) {
+          var wLP = Math.max(0.1, Number(th.waterLPulse) || 1.0);
+          var wLow = Number(th.waterRatioLow) || 1.8;
+          var wHigh = Number(th.waterRatioHigh) || 3.5;
+          var wLeak = Number(th.waterLeakLpm) || 25;
+          b.waterMeter.lPerPulse = wLP;
+          b.waterMeter.dailyL = Math.round(b.waterTodayL || b.waterMeter.dailyL || 0);
+          b.waterMeter.pulsesToday = Math.round(b.waterMeter.dailyL / wLP);
+          b.waterMeter.ratioLkg = +(b.waterMeter.dailyL / Math.max(1, b.feedTodayKg || 1)).toFixed(2);
+          b.waterMeter.leakFault = b.waterMeter.flowLpm >= wLeak || b.waterMeter.ratioLkg > wHigh;
+          b.waterMeter.lowFault = b.waterMeter.ratioLkg < wLow;
+          b.waterMeter.status = (b.waterMeter.ratioLkg < Math.max(1.0, wLow - 0.4) || b.waterMeter.flowLpm >= wLeak * 1.4)
+            ? 'critical'
+            : ((b.waterMeter.leakFault || b.waterMeter.lowFault) ? 'warning' : 'normal');
+          if (b.waterMeter.leakFault) {
+            bAlarms.push({
+              key: b.id + ':water_leak',
+              barnId: b.id, barnName: b.name, zone: b.zone,
+              category: 'maintenance', severity: b.waterMeter.status === 'critical' ? 'critical' : 'warning',
+              titleTh: 'อัตราใช้น้ำสูงผิดปกติ (ตรวจท่อรั่ว/จุกน้ำค้าง · Water Meter DN25)',
+              titleEn: 'High Water Flow / Possible Leak (Water Meter DN25)',
+              titleVi: 'Lưu lượng nước cao bất thường (Kiểm tra rò rỉ · DN25)',
+              titleZh: '用水量異常偏高（檢查漏水／飲水嘴卡住 · DN25）',
+              valueStr: b.waterMeter.dailyL.toLocaleString() + ' L (' + b.waterMeter.flowLpm.toFixed(1) + ' L/min · ' + b.waterMeter.ratioLkg + ' L/kg)',
+              limitStr: '≤ ' + wHigh.toFixed(1) + ' L/kg & < ' + wLeak + ' L/min'
+            });
+          } else if (b.waterMeter.lowFault) {
+            bAlarms.push({
+              key: b.id + ':water_low',
+              barnId: b.id, barnName: b.name, zone: b.zone,
+              category: 'maintenance', severity: b.waterMeter.status === 'critical' ? 'critical' : 'warning',
+              titleTh: 'ปริมาณน้ำกินต่ำกว่าเกณฑ์ (ตรวจวาล์วน้ำ/แรงดัน/สุขภาพสุกร)',
+              titleEn: 'Low Water Consumption (Check Valve / Pressure / Health)',
+              titleVi: 'Lượng nước uống thấp (Kiểm tra van nước / sức khỏe heo)',
+              titleZh: '飲水量低於標準（檢查水閥／水壓／豬隻健康）',
+              valueStr: b.waterMeter.dailyL.toLocaleString() + ' L (' + b.waterMeter.ratioLkg + ' L/kg)',
+              limitStr: '≥ ' + wLow.toFixed(1) + ' L/kg'
+            });
+          }
+        }
+
         if (b.feedDrive) {
-          if (b.feedDrive.noFlowFault || b.feedDrive.underCurrentFault) {
+          var fBase = Number(th.feedBaseA) || b.feedDrive.chainBaseA || 2.90;
+          var fWarn = Number(th.feedWarnPct) || 15;
+          var fCrit = Number(th.feedCritPct) || 20;
+          var fFaultMa = Number(th.feedFaultMa) || 3.60;
+          b.feedDrive.chainBaseA = fBase;
+          b.feedDrive.chainDiffPct = Math.round(((b.feedDrive.chainCurA - fBase) / fBase) * 1000) / 10;
+          if (typeof b.feedDrive.chainMa !== 'number') b.feedDrive.chainMa = ampsToMa(b.feedDrive.chainCurA);
+          if (typeof b.feedDrive.augerMa !== 'number') b.feedDrive.augerMa = ampsToMa(b.feedDrive.augerCurA);
+          b.feedDrive.sensorFault = (b.feedDrive.chainMa < fFaultMa || b.feedDrive.augerMa < fFaultMa);
+
+          if (b.feedDrive.sensorFault) {
+            bAlarms.push({
+              key: b.id + ':feed_ct_fault',
+              barnId: b.id, barnName: b.name, zone: b.zone,
+              category: 'maintenance', severity: 'critical',
+              titleTh: 'เซนเซอร์วัดกระแสอาหารขัดข้อง (<3.60 mA · สายขาด / Dwyer CCT40-100)',
+              titleEn: 'Feed CT Sensor Fault (<3.60 mA · Wire Break / Dwyer CCT40-100)',
+              titleVi: 'Lỗi cảm biến dòng cám (<3.60 mA · Đứt dây / Dwyer CCT40-100)',
+              titleZh: '餵料電流感測器故障 (<3.60 mA · 斷線 / Dwyer CCT40-100)',
+              valueStr: b.feedDrive.chainMa.toFixed(2) + ' mA (Sensor Fault)',
+              limitStr: '≥ ' + fFaultMa.toFixed(2) + ' mA (4–20 mA)'
+            });
+          } else if (b.feedDrive.noFlowFault || b.feedDrive.underCurrentFault) {
             bAlarms.push({
               key: b.id + ':feed_noflow',
               barnId: b.id, barnName: b.name, zone: b.zone,
@@ -2128,11 +2399,11 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
               titleEn: 'Feed Motor ON but Silo Weight Not Dropping (CT Low / Bridging)',
               titleVi: 'Mô tơ chạy nhưng cân Silo không giảm (CT thấp / kẹt cám)',
               titleZh: '餵料馬達運轉但料塔重量未減（CT 過低／架橋卡料）',
-              valueStr: b.feedDrive.chainCurA.toFixed(2) + ' A · ' + b.feedDrive.flowKgMin.toFixed(2) + ' kg/min',
+              valueStr: b.feedDrive.chainCurA.toFixed(2) + ' A (' + b.feedDrive.chainMa.toFixed(2) + ' mA) · ' + b.feedDrive.flowKgMin.toFixed(2) + ' kg/min',
               limitStr: '≥ 0.50 kg/min & ≥ 45% A'
             });
-          } else if (b.feedDrive.chainDiffPct >= 15) {
-            var isJam = b.feedDrive.chainDiffPct >= 35;
+          } else if (b.feedDrive.chainDiffPct >= fWarn) {
+            var isJam = b.feedDrive.chainDiffPct >= fCrit;
             bAlarms.push({
               key: b.id + ':feed_bearing',
               barnId: b.id, barnName: b.name, zone: b.zone,
@@ -2141,8 +2412,8 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
               titleEn: isJam ? 'Feed Drive Overcurrent / Jam' : 'Elevated Feed Drive Current (Check Bearing)',
               titleVi: isJam ? 'Quá dòng / kẹt vít tải cám' : 'Dòng mô tơ cám tăng cao (Kiểm tra bạc đạn)',
               titleZh: isJam ? '餵料機過電流／卡阻危急' : '餵料機馬達電流偏高（檢查軸承）',
-              valueStr: b.feedDrive.chainCurA.toFixed(2) + ' A (+' + b.feedDrive.chainDiffPct.toFixed(1) + '%)',
-              limitStr: '≤ +15% (' + b.feedDrive.chainBaseA.toFixed(2) + ' A)'
+              valueStr: b.feedDrive.chainCurA.toFixed(2) + ' A (' + b.feedDrive.chainMa.toFixed(2) + ' mA · +' + b.feedDrive.chainDiffPct.toFixed(1) + '%)',
+              limitStr: '≤ +' + fWarn + '% / Crit +' + fCrit + '% (' + fBase.toFixed(2) + ' A)'
             });
           }
         }
@@ -3337,28 +3608,225 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
       'ack.cancel': '取消',
       'ack.confirm': '✅ 確認已處理',
       st_normal: '正常', st_warning: '警戒', st_critical: '危急', st_offline: '離線'
+    },
+    'zh-CN': {
+      'nav.back': '← 主菜单', 'nav.sub': 'Smart Pig · 猪场监控中心',
+      'tab.wall': '全场总览', 'tab.alarms': '报警中心', 'tab.summary': '农场汇总', 'tab.maintenance': '维护排程', 'tab.settings': '系统设置',
+      'flt.all': '全部', 'flt.critical': '🔴 危急', 'flt.warning': '🟡 警戒', 'flt.normal': '🟢 正常', 'flt.offline': '⚫ 离线',
+      'flt.allZones': '全部分区 (All Zones)', 'sort.severity': '危急优先', 'sort.id': '按猪舍编号', 'sort.temp': '高温优先', 'sort.silo': '低料位优先',
+      'view.card': '▦ 卡片', 'view.table': '☰ 表格',
+      st_normal: '正常', st_warning: '警戒', st_critical: '危急', st_offline: '离线'
+    },
+    my: {
+      'nav.back': '← ပင်မမီနူး', 'nav.sub': 'Smart Pig · ဝက်ခြံ War Room',
+      'tab.wall': 'ခြံအားလုံးမြင်ကွင်း', 'tab.alarms': 'အချက်ပေးချက်', 'tab.summary': 'ခြံချုပ်', 'tab.maintenance': 'ပြုပြင်ထိန်းသိမ်းမှု', 'tab.settings': 'ဆက်တင်',
+      'flt.all': 'အားလုံး', 'flt.critical': '🔴 အရေးပေါ်', 'flt.warning': '🟡 သတိပေး', 'flt.normal': '🟢 ပုံမှန်', 'flt.offline': '⚫ အော့ဖ်လိုင်း',
+      'flt.allZones': 'ဇုန်အားလုံး', 'sort.severity': 'အရေးပေါ်ဦးစားပေး',
+      st_normal: 'ပုံမှန်', st_warning: 'သတိပေး', st_critical: 'အရေးပေါ်', st_offline: 'အော့ဖ်လိုင်း'
+    },
+    km: {
+      'nav.back': '← ម៉ឺនុយមេ', 'nav.sub': 'Smart Pig · War Room កសិដ្ឋាន',
+      'tab.wall': 'ទិដ្ឋភាពកសិដ្ឋាន', 'tab.alarms': 'ការជូនដំណឹង', 'tab.summary': 'សង្ខេបកសិដ្ឋាន', 'tab.maintenance': 'តារាងថែទាំ', 'tab.settings': 'ការកំណត់',
+      'flt.all': 'ទាំងអស់', 'flt.critical': '🔴 ធ្ងន់ធ្ងរ', 'flt.warning': '🟡 ប្រុងប្រយ័ត្ន', 'flt.normal': '🟢 ធម្មតា', 'flt.offline': '⚫ ក្រៅបណ្តាញ',
+      'flt.allZones': 'គ្រប់តំបន់', 'sort.severity': 'ធ្ងន់ធ្ងរមុន',
+      st_normal: 'ធម្មតា', st_warning: 'ប្រុងប្រយ័ត្ន', st_critical: 'ធ្ងន់ធ្ងរ', st_offline: 'ក្រៅបណ្តាញ'
+    },
+    lo: {
+      'nav.back': '← ເມນູຫຼັກ', 'nav.sub': 'Smart Pig · War Room ຟາມໝູ',
+      'tab.wall': 'ພາບລວມທັງຟາມ', 'tab.alarms': 'ແຈ້ງເຕືອນ Alarm', 'tab.summary': 'ສະຫຼຸບລວມຟາມ', 'tab.maintenance': 'ຕາຕະລາງສ້ອມແປງ', 'tab.settings': 'ຕັ້ງຄ່າ',
+      'flt.all': 'ທັງໝົດ', 'flt.critical': '🔴 ວິກິດ', 'flt.warning': '🟡 ເຝົ້າລະວັງ', 'flt.normal': '🟢 ປົກກະຕິ', 'flt.offline': '⚫ ອອບລາຍ',
+      'flt.allZones': 'ທຸກໂຊນ', 'sort.severity': 'ວິກິດກ່ອນ',
+      st_normal: 'ປົກກະຕິ', st_warning: 'ເຝົ້າລະວັງ', st_critical: 'ວິກິດ', st_offline: 'ອອບລາຍ'
+    },
+    id: {
+      'nav.back': '← Menu Utama', 'nav.sub': 'Smart Pig · Farm War Room',
+      'tab.wall': 'Semua Kandang', 'tab.alarms': 'Pusat Alarm', 'tab.summary': 'Ringkasan Farm', 'tab.maintenance': 'Jadwal Perawatan', 'tab.settings': 'Pengaturan',
+      'flt.all': 'Semua', 'flt.critical': '🔴 Kritis', 'flt.warning': '🟡 Peringatan', 'flt.normal': '🟢 Normal', 'flt.offline': '⚫ Offline',
+      'flt.allZones': 'Semua Zona', 'sort.severity': 'Kritis Dahulu',
+      st_normal: 'Normal', st_warning: 'Peringatan', st_critical: 'Kritis', st_offline: 'Offline'
+    },
+    tl: {
+      'nav.back': '← Menu', 'nav.sub': 'Smart Pig · Farm War Room',
+      'tab.wall': 'Lahat ng Kulungan', 'tab.alarms': 'Sentro ng Alarm', 'tab.summary': 'Buod ng Farm', 'tab.maintenance': 'Maintenance', 'tab.settings': 'Mga Setting',
+      'flt.all': 'Lahat', 'flt.critical': '🔴 Kritikal', 'flt.warning': '🟡 Babala', 'flt.normal': '🟢 Normal', 'flt.offline': '⚫ Offline',
+      'flt.allZones': 'Lahat ng Zone', 'sort.severity': 'Kritikal Muna',
+      st_normal: 'Normal', st_warning: 'Babala', st_critical: 'Kritikal', st_offline: 'Offline'
+    },
+    ko: {
+      'nav.back': '← 메인 메뉴', 'nav.sub': 'Smart Pig · 농장 관제실',
+      'tab.wall': '농장 전체', 'tab.alarms': '경보 센터', 'tab.summary': '농장 요약', 'tab.maintenance': '유지보수', 'tab.settings': '설정',
+      'flt.all': '전체', 'flt.critical': '🔴 위급', 'flt.warning': '🟡 주의', 'flt.normal': '🟢 정상', 'flt.offline': '⚫ 오프라인',
+      'flt.allZones': '전체 구역', 'sort.severity': '위급 우선',
+      st_normal: '정상', st_warning: '주의', st_critical: '위급', st_offline: '오프라인'
+    },
+    ja: {
+      'nav.back': '← メインメニュー', 'nav.sub': 'Smart Pig · 農場監視室',
+      'tab.wall': '全棟一覧', 'tab.alarms': '警報センター', 'tab.summary': '農場サマリー', 'tab.maintenance': '保守点検', 'tab.settings': '設定',
+      'flt.all': 'すべて', 'flt.critical': '🔴 危険', 'flt.warning': '🟡 警戒', 'flt.normal': '🟢 正常', 'flt.offline': '⚫ オフライン',
+      'flt.allZones': '全ゾーン', 'sort.severity': '危険優先',
+      st_normal: '正常', st_warning: '警戒', st_critical: '危険', st_offline: 'オフライン'
     }
   };
 
-  function tr(key) { return (T[ui.lang] && T[ui.lang][key]) || (T.th[key] || key); }
+  /* __SP_PATCH_12LANG_T__ */
+  (function () {
+    var addBase = {"th":{"nav.back":"← เมนูหลัก","flt.allZones":"ทุกโซน (All Zones)","al.silence":"🔇 ปิดเสียงเตือน","al.ackAll":"✅ รับทราบทั้งหมด","al.test":"🧪 ทดสอบ Alarm","btn.exportCsv":"⬇️ Export CSV","btn.print":"🖨️ พิมพ์รายงาน","al.tabOpen":"กำลังแจ้งเตือน (Active & Ack)","al.tabActive":"ยังไม่รับทราบ (Unacked)","al.tabResolved":"ประวัติที่ปิดแล้ว (History)","al.allSev":"ทุกระดับความรุนแรง","al.allBarns":"ทุกโรงเรือน","al.searchPh":"ค้นหา Alarm...","sum.allBarnsOpt":"ทุกโรงเรือน (ภาพรวมทั้งฟาร์ม)","sum.chartTemp":"เปรียบเทียบอุณหภูมิรายโรงเรือนเทียบเป้าหมาย (°C)","sum.chartSilo":"ระดับอาหารในไซโลรายโรงเรือน (%)","sum.chartPower":"กำลังไฟฟ้ารายโรงเรือน (kW)","sum.chart24h":"แนวโน้มอุณหภูมิเฉลี่ย ความชื้นเฉลี่ย และกำลังไฟฟ้ารวมทั้งฟาร์ม (24 ชม.)","sum.tableTitle":"ตารางสรุปข้อมูลเปรียบเทียบทุกโรงเรือน (คลิกแถวเพื่อดูรายละเอียด)","set.feedBaseA":"กระแสปกติมอเตอร์อาหาร — Baseline (A)","set.feedBaseAHint":"ค่าปกติมอเตอร์อาหาร (~2.90 A)","set.feedWarnPct":"เตือนกระแสมอเตอร์อาหาร (+%)","set.feedWarnHint":"แจ้งเตือนเมื่อเกิน Baseline +15%","set.feedCritPct":"วิกฤตกระแสมอเตอร์อาหาร (+%)","set.feedCritHint":"วิกฤตเมื่อเกิน Baseline +20%","set.waterScale":"สเกลมิเตอร์น้ำ (L/Pulse)","set.waterScaleHint":"ค่ามาตรฐาน 1.0 L/Pulse (DN25)","set.waterLow":"อัตราน้ำ:อาหาร ต่ำกว่า (L/kg)","set.waterLowHint":"เตือนสุกรกินน้ำน้อย / วาล์วปิด (< 1.8)","set.waterHigh":"อัตราน้ำ:อาหาร สูงกว่า (L/kg)","set.waterHighHint":"เตือนท่อรั่ว / จุกน้ำค้าง (> 3.5)"},"en":{"nav.back":"← Main Menu","flt.allZones":"All Zones","al.silence":"🔇 Silence Alert","al.ackAll":"✅ Ack All","al.test":"🧪 Test Alarm","btn.exportCsv":"⬇️ Export CSV","btn.print":"🖨️ Print Report","al.tabOpen":"Active & Acked","al.tabActive":"Unacknowledged","al.tabResolved":"Resolved History","al.allSev":"All Severities","al.allBarns":"All Barns","al.searchPh":"Search alarms...","sum.allBarnsOpt":"All Barns (Farm Overview)","sum.chartTemp":"Per-Barn Temperature vs Target (°C)","sum.chartSilo":"Per-Barn Silo Feed Level (%)","sum.chartPower":"Per-Barn Power Consumption (kW)","sum.chart24h":"24h Farm Avg Temperature, Humidity & Total Power Trend","sum.tableTitle":"Per-Barn Summary Comparison Table (Click row for details)","set.feedBaseA":"Feed CT Baseline Current (A)","set.feedBaseAHint":"Normal feed motor current (~2.90 A)","set.feedWarnPct":"Feed CT Warning (+%)","set.feedWarnHint":"Warn when exceeding Baseline +15%","set.feedCritPct":"Feed CT Critical (+%)","set.feedCritHint":"Critical when exceeding Baseline +20%","set.waterScale":"Water Meter Scale (L/Pulse)","set.waterScaleHint":"Standard 1.0 L/Pulse (DN25)","set.waterLow":"Water:Feed Ratio Low (< L/kg)","set.waterLowHint":"Warn low drinking / valve closed (< 1.8)","set.waterHigh":"Water:Feed Ratio High (> L/kg)","set.waterHighHint":"Warn pipe leak / nipple stuck (> 3.5)"},"vi":{"nav.back":"← Menu chính","flt.allZones":"Tất cả khu","al.silence":"🔇 Tắt còi","al.ackAll":"✅ Xác nhận tất cả","al.test":"🧪 Thử Alarm","btn.exportCsv":"⬇️ Xuất CSV","btn.print":"🖨️ In báo cáo","al.tabOpen":"Đang cảnh báo (Active & Ack)","al.tabActive":"Chưa xác nhận","al.tabResolved":"Lịch sử đã xử lý","al.allSev":"Mọi mức độ","al.allBarns":"Tất cả chuồng","al.searchPh":"Tìm cảnh báo...","sum.allBarnsOpt":"Tất cả chuồng (Tổng quan trại)","sum.chartTemp":"So sánh nhiệt độ từng chuồng với mục tiêu (°C)","sum.chartSilo":"Mức cám trong Silo từng chuồng (%)","sum.chartPower":"Công suất điện từng chuồng (kW)","sum.chart24h":"Xu hướng nhiệt độ, độ ẩm TB & tổng điện năng 24h","sum.tableTitle":"Bảng tổng hợp so sánh các chuồng (Nhấn dòng để xem chi tiết)","set.feedBaseA":"Dòng định mức mô tơ cám (A)","set.feedBaseAHint":"Dòng chuẩn mô tơ cám (~2.90 A)","set.feedWarnPct":"Cảnh báo dòng cám (+%)","set.feedWarnHint":"Cảnh báo khi vượt +15%","set.feedCritPct":"Nguy cấp dòng cám (+%)","set.feedCritHint":"Nguy cấp khi vượt +20%","set.waterScale":"Tỷ lệ đồng hồ nước (L/Pulse)","set.waterScaleHint":"Chuẩn 1.0 L/Pulse (DN25)","set.waterLow":"Tỷ lệ Nước:Cám thấp (< L/kg)","set.waterLowHint":"Cảnh báo uống ít / khóa van (< 1.8)","set.waterHigh":"Tỷ lệ Nước:Cám cao (> L/kg)","set.waterHighHint":"Cảnh báo rò rỉ nước (> 3.5)"},"zh":{"nav.back":"← 主選單","flt.allZones":"所有分區","al.silence":"🔇 靜音警報","al.ackAll":"✅ 全部確認","al.test":"🧪 測試警報","btn.exportCsv":"⬇️ 匯出 CSV","btn.print":"🖨️ 列印報表","al.tabOpen":"作用中警報 (Active & Ack)","al.tabActive":"未確認警報","al.tabResolved":"歷史紀錄","al.allSev":"所有嚴重等級","al.allBarns":"所有豬舍","al.searchPh":"搜尋警報...","sum.allBarnsOpt":"所有豬舍（全場總覽）","sum.chartTemp":"各棟溫度與目標對比 (°C)","sum.chartSilo":"各棟料塔餘量 (%)","sum.chartPower":"各棟即時用電 (kW)","sum.chart24h":"24小時全場均溫、濕度與總功率趨勢","sum.tableTitle":"各棟數據比較總表（點擊列查看詳情）","set.feedBaseA":"餵料馬達基準電流 (A)","set.feedBaseAHint":"正常電流約 2.90 A","set.feedWarnPct":"餵料電流警戒 (+%)","set.feedWarnHint":"超過基準 +15% 警戒","set.feedCritPct":"餵料電流危急 (+%)","set.feedCritHint":"超過基準 +20% 危急","set.waterScale":"水錶比例 (L/Pulse)","set.waterScaleHint":"標準 1.0 L/Pulse (DN25)","set.waterLow":"水料比過低 (< L/kg)","set.waterLowHint":"飲水不足 / 水閥關閉 (< 1.8)","set.waterHigh":"水料比過高 (> L/kg)","set.waterHighHint":"管路漏水 / 飲水嘴卡住 (> 3.5)"}};
+    ['th','en','vi','zh'].forEach(function (lc) {
+      if (T[lc] && addBase[lc]) Object.assign(T[lc], addBase[lc]);
+    });
+    var fullExtra = {"lo":{"nav.back":"← ເມນູຫຼັກ","tab.wall":"ພາບລວມທັງຟາມ","tab.alarms":"ແຈ້ງເຕືອນ Alarm","tab.summary":"ສະຫຼຸບພາບລວມຟາມ","tab.maintenance":"ຕາຕະລາງສ້ອມແປງ","tab.settings":"ຕັ້ງຄ່າທີ່ຈຳເປັນ","btn.silence":"🔇 ປິດສຽງ","btn.viewAlarms":"ເບິ່ງລາຍການ Alarm →","btn.exportCsv":"⬇️ ສົ່ງອອກ CSV","btn.print":"🖨️ ພິມລາຍງານ","flt.all":"ທັງໝົດ","flt.critical":"🔴 ວິກິດ","flt.warning":"🟡 ເຝົ້າລະວັງ","flt.normal":"🟢 ປົກກະຕິ","flt.offline":"⚫ ອອບລາຍ","flt.allZones":"ທຸກໂຊນ (All Zones)","sort.id":"ລຽງຕາມລະຫັດໂຮງເຮືອນ","sort.severity":"ລຽງຕາມສະຖານະວິກິດກ່ອນ","sort.tempDesc":"ອຸນຫະພູມສູງສຸດກ່ອນ","sort.ageDesc":"ອາຍຸໝູຫຼາຍສຸດກ່ອນ","sort.siloAsc":"ໄຊໂລເຫຼືອໜ້ອຍສຸດກ່ອນ","mode.card":"▦ ກາດ","mode.table":"☰ ຕາຕະລາງ","al.centerTitle":"ສູນແຈ້ງເຕືອນ Alarm ທັງຟາມ","al.silence":"🔇 ປິດສຽງເຕືອນ","al.ackAll":"✅ ຮັບຊາບທັງໝົດ","al.test":"🧪 ທົດສອບ Alarm","al.tabOpen":"ກຳລັງແຈ້ງເຕືອນ (Active & Ack)","al.tabActive":"ຍັງບໍ່ຮັບຊາບ (Unacked)","al.tabResolved":"ປະຫວັດທີ່ປິດແລ້ວ (History)","al.allSev":"ທຸກລະດັບຄວາມຮຸນແຮງ","al.allBarns":"ທຸກໂຮງເຮືອນ","al.searchPh":"ຄົ້ນຫາ Alarm...","sum.allBarnsOpt":"ທຸກໂຮງເຮືອນ (ພາບລວມທັງຟາມ)","sum.chartTemp":"ປຽບທຽບອຸນຫະພູມລາຍໂຮງເຮືອນທຽບເປົ້າໝາຍ (°C)","sum.chartSilo":"ລະດັບອາຫານໃນໄຊໂລລາຍໂຮງເຮືອນ (%)","sum.chartPower":"ກຳລັງໄຟຟ້າລາຍໂຮງເຮືອນ (kW)","sum.chart24h":"ແນວໂນ້ມອຸນຫະພູມສະເລ່ຍ ຄວາມຊື້ນ ແລະ ກຳລັງໄຟຟ້າລວມ (24 ຊມ.)","sum.tableTitle":"ຕາຕະລາງສະຫຼຸບຂໍ້ມູນປຽບທຽບທຸກໂຮງເຮືອນ (ຄລິກແຖວເພື່ອເບິ່ງລາຍລະອຽດ)","net.modalTitle":"🌐 ກວດສອບເຄືອຂ່າຍ & PLC Gateway","net.pingNow":"🔄 ທົດສອບ Ping","set.notice":"🔒 ໂໝດຜູ້ຈັດການຟາມ (Monitor-Only): ຕັ້ງຄ່າໄດ້ສະເພາະເກນແຈ້ງເຕືອນ, ລາຍຊື່ໂຮງເຮືອນ ແລະ ການສະແດງຜົນ — ລັອກການສັ່ງ PLC ໂດຍກົງ","set.threshTitle":"🚨 ເກນການແຈ້ງເຕືອນ (Alarm Thresholds)","set.saveThresh":"💾 ບັນທຶກເກນ","set.tempHigh":"ອຸນຫະພູມສູງກວ່າເປົ້າ (+°C Warning)","set.tempHighHint":"ວິກິດເມື່ອເກີນຄ່ານີ້ +1.5°C","set.tempLow":"ອຸນຫະພູມຕ່ຳກວ່າເປົ້າ (-°C Warning)","set.tempLowHint":"ວິກິດເມື່ອຕ່ຳກວ່າຄ່ານີ້ -1.5°C","set.rhHigh":"ຄວາມຊື້ນສູງເກີນ (% RH)","set.rhLow":"ຄວາມຊື້ນຕ່ຳເກີນ (% RH)","set.windLow":"ຄວາມໄວລົມຕ່ຳກວ່າ (m/s)","set.mortality":"ອັດຕາຕາຍສະສົມເຝົ້າລະວັງ (%)","set.siloWarn":"ໄຊໂລອາຫານຕ່ຳ — Warning (%)","set.siloCrit":"ໄຊໂລອາຫານວິກິດ — Critical (%)","set.offlineSec":"PLC Offline Timeout (ວິນາທີ)","set.feedBaseA":"ກະແສປົກກະຕິມໍເຕີອາຫານ — Baseline (A)","set.feedBaseAHint":"ຄ່າປົກກະຕິມໍເຕີອາຫານ (~2.90 A)","set.feedWarnPct":"ເຕືອນກະແສມໍເຕີອາຫານ (+%)","set.feedWarnHint":"ແຈ້ງເຕືອນເມື່ອເກີນ Baseline +15%","set.feedCritPct":"ວິກິດກະແສມໍເຕີອາຫານ (+%)","set.feedCritHint":"ວິກິດເມື່ອເກີນ Baseline +20%","set.waterScale":"ສະເກລມິເຕີນ້ຳ (L/Pulse)","set.waterScaleHint":"ຄ່າມາດຕະຖານ 1.0 L/Pulse (DN25)","set.waterLow":"ອັດຕານ້ຳ:ອາຫານ ຕ່ຳກວ່າ (L/kg)","set.waterLowHint":"ເຕືອນໝູກິນນ້ຳໜ້ອຍ / ວາວປິດ (< 1.8)","set.waterHigh":"ອັດຕານ້ຳ:ອາຫານ ສູງກວ່າ (L/kg)","set.waterHighHint":"ເຕືອນທໍ່ຮົ່ວ / ຈຸກນ້ຳຄ້າງ (> 3.5)","set.dispTitle":"🖥️ ຕັ້ງຄ່າຫ້ອງ War Room & ຊື່ຟາມ","set.saveDisp":"💾 ບັນທຶກການສະແດງຜົນ","set.farmName":"ຊື່ຟາມ (Farm Name)","set.farmNamePh":"ຟາມໝູຂຸນ KSP","set.theme":"ທີມໜ້າຈໍ","set.themeDark":"🌙 ໂໝດມືດ SCADA","set.themeLight":"☀️ ໂໝດສະຫວ່າງ","set.refresh":"ຄວາມຖີ່ອັບເດດຂໍ້ມູນ","set.ref2":"ທຸກ 2 ວິນາທີ","set.ref5":"ທຸກ 5 ວິນາທີ","set.ref10":"ທຸກ 10 ວິນາທີ","set.autoCycle":"TV Auto-Cycle (ສະຫຼັບໜ້າອັດຕະໂນມັດ)","set.cyc0":"ປິດ","set.cyc15":"ທຸກ 15 ວິນາທີ","set.cyc30":"ທຸກ 30 ວິນາທີ","set.cyc60":"ທຸກ 60 ວິນາທີ","set.elecRate":"ຄ່າໄຟຟ້າສະເລ່ຍ (ກີບ/ບາດ ຕໍ່ kWh)","set.feedPrice":"ລາຄາອາຫານສະເລ່ຍ (/kg)","set.pigPrice":"ລາຄາໝູໜ້າຟາມ (/kg)","set.sound":"ສຽງແຈ້ງເຕືອນ Alarm ວິກິດ","set.soundOn":"🔊 ເປີດສຽງເຕືອນອັດຕະໂນມັດ","set.soundOff":"🔇 ປິດສຽງເຕືອນ","set.barnMgmtTitle":"🐷 ຈັດການລາຍຊື່ໂຮງເຮືອນໝູຂຸນ (ເພີ່ມ / ແກ້ໄຂ / ລຶບ)","set.addBarn":"➕ ເພີ່ມໂຮງເຮືອນໃໝ່","set.resetBarns":"↺ ຄືນຄ່າເລີ່ມຕົ້ນ (12 ຫຼັງ)","dm.prev":"◀ ໂຮງກ່ອນໜ້າ","dm.next":"ໂຮງຖັດໄປ ▶","dm.close":"✕ ປິດ","bm.addTitle":"➕ ເພີ່ມໂຮງເຮືອນໝູຂຸນ","bm.id":"ລະຫັດໂຮງເຮືອນ","bm.idPh":"ເຊັ່ນ H-13","bm.name":"ຊື່ໂຮງເຮືອນ","bm.namePh":"ເຊັ່ນ ໂຮງເຮືອນ 13","bm.zone":"ໂຊນ","bm.batch":"ລະຫັດລຸ້ນ","bm.batchPh":"ເຊັ່ນ B69-13","bm.age":"ອາຍຸໝູ (ວັນ)","bm.pigs":"ຈຳນວນໝູ (ໂຕ)","bm.cap":"ຄວາມຈຸສູງສຸດ (ໂຕ)","bm.fans":"ຈຳນວນພັດລົມ","bm.siloCap":"ຄວາມຈຸໄຊໂລ (kg)","bm.ip":"PLC Gateway IP","bm.fanMode":"ໂໝດພັດລົມ","bm.modeEc":"All EC (Inverter 100%)","bm.modeAc":"All AC (Step 100%)","bm.modeHybrid":"Hybrid (EC + AC)","bm.cancel":"ຍົກເລີກ","bm.save":"💾 ບັນທຶກໂຮງເຮືອນ","ack.title":"✅ ຢືນຢັນຮັບຊາບ Alarm","ack.note":"ໝາຍເຫດຜູ້ຈັດການ (ຖ້າມີ)","ack.notePh":"ເຊັ່ນ ແຈ້ງຊ່າງກວດພັດລົມແລ້ວ","ack.cancel":"ຍົກເລີກ","ack.confirm":"✅ ຢືນຢັນຮັບຊາບ","st_normal":"ປົກກະຕິ","st_warning":"ເຝົ້າລະວັງ","st_critical":"ວິກິດ","st_offline":"ອອບລາຍ"},"zh-CN":{"nav.back":"← 主菜单","tab.wall":"全场总览","tab.alarms":"报警中心","tab.summary":"农场汇总","tab.maintenance":"维护排程","tab.settings":"系统设置","btn.silence":"🔇 静音","btn.viewAlarms":"查看报警 →","btn.exportCsv":"⬇️ 导出 CSV","btn.print":"🖨️ 打印报表","flt.all":"全部","flt.critical":"🔴 危急","flt.warning":"🟡 警戒","flt.normal":"🟢 正常","flt.offline":"⚫ 离线","flt.allZones":"全部分区","sort.id":"按猪舍编号","sort.severity":"危急优先","sort.tempDesc":"高温优先","sort.ageDesc":"高日龄优先","sort.siloAsc":"低料位优先","mode.card":"▦ 卡片","mode.table":"☰ 表格","al.centerTitle":"全场报警中心","al.silence":"🔇 静音报警","al.ackAll":"✅ 全部确认","al.test":"🧪 测试报警","al.tabOpen":"活动报警 (Active & Ack)","al.tabActive":"未确认报警","al.tabResolved":"历史记录","al.allSev":"所有严重等级","al.allBarns":"所有猪舍","al.searchPh":"搜索报警...","sum.allBarnsOpt":"所有猪舍（全场总览）","sum.chartTemp":"各栋温度与目标对比 (°C)","sum.chartSilo":"各栋料塔余量 (%)","sum.chartPower":"各栋实时用电 (kW)","sum.chart24h":"24小时全场均温、湿度与总功率趋势","sum.tableTitle":"各栋数据对比总表（点击行查看详情）","net.modalTitle":"🌐 网络与 PLC 网关监控","net.pingNow":"🔄 立即 Ping","set.notice":"🔒 场长模式（仅监控）：仅可配置报警阈值、猪舍列表与显示设置，禁止直接远程操作 PLC 设备。","set.threshTitle":"🚨 报警阈值设置","set.saveThresh":"💾 保存阈值","set.tempHigh":"高于目标温度 (+°C 警戒)","set.tempHighHint":"再超过 +1.5°C 触发危急","set.tempLow":"低于目标温度 (-°C 警戒)","set.tempLowHint":"再低于 -1.5°C 触发危急","set.rhHigh":"湿度过高 (% RH)","set.rhLow":"湿度过低 (% RH)","set.windLow":"风速过低 (m/s)","set.mortality":"累计死淘警戒 (%)","set.siloWarn":"料塔低位 — 警戒 (%)","set.siloCrit":"料塔低位 — 危急 (%)","set.offlineSec":"PLC 离线超时 (秒)","set.feedBaseA":"喂料电机基准电流 (A)","set.feedBaseAHint":"正常电流约 2.90 A","set.feedWarnPct":"喂料电流警戒 (+%)","set.feedWarnHint":"超过基准 +15% 警戒","set.feedCritPct":"喂料电流危急 (+%)","set.feedCritHint":"超过基准 +20% 危急","set.waterScale":"水表脉冲比 (L/Pulse)","set.waterScaleHint":"标准 1.0 L/Pulse (DN25)","set.waterLow":"水料比过低 (< L/kg)","set.waterLowHint":"饮水不足 / 水阀关闭 (< 1.8)","set.waterHigh":"水料比过高 (> L/kg)","set.waterHighHint":"漏水 / 饮水嘴卡住 (> 3.5)","set.dispTitle":"🖥️ 监控室显示与猪场名称","set.saveDisp":"💾 保存显示设置","set.farmName":"猪场名称","set.farmNamePh":"KSP 育肥猪场","set.theme":"界面主题","set.themeDark":"🌙 深色 SCADA","set.themeLight":"☀️ 浅色模式","set.refresh":"刷新频率","set.ref2":"每 2 秒","set.ref5":"每 5 秒","set.ref10":"每 10 秒","set.autoCycle":"TV 自动轮播","set.cyc0":"关闭","set.cyc15":"每 15 秒","set.cyc30":"每 30 秒","set.cyc60":"每 60 秒","set.elecRate":"电价 (/kWh)","set.feedPrice":"饲料均价 (/kg)","set.pigPrice":"毛猪参考价 (/kg)","set.sound":"危急报警声音","set.soundOn":"🔊 开启声音","set.soundOff":"🔇 关闭声音","set.barnMgmtTitle":"🐷 育肥猪舍管理（增删改）","set.addBarn":"➕ 新增猪舍","set.resetBarns":"↺ 恢复默认 (12栋)","dm.prev":"◀ 上一栋","dm.next":"下一栋 ▶","dm.close":"✕ 关闭","bm.addTitle":"➕ 新增猪舍","bm.id":"猪舍编号","bm.idPh":"例如 H-13","bm.name":"猪舍名称","bm.namePh":"例如 猪舍 13","bm.zone":"分区","bm.batch":"批次号","bm.batchPh":"例如 B69-13","bm.age":"日龄","bm.pigs":"存栏数","bm.cap":"设计容量","bm.fans":"风机数","bm.siloCap":"料塔容量 (kg)","bm.ip":"PLC IP","bm.fanMode":"风机模式","bm.modeEc":"All EC 变频","bm.modeAc":"All AC 定频","bm.modeHybrid":"Hybrid 混合","bm.cancel":"取消","bm.save":"💾 保存猪舍","ack.title":"✅ 确认报警","ack.note":"备注（选填）","ack.notePh":"例如：已通知技术员检查风机","ack.cancel":"取消","ack.confirm":"✅ 确认处理","st_normal":"正常","st_warning":"警戒","st_critical":"危急","st_offline":"离线"},"my":{"nav.back":"← ပင်မမီနူး","tab.wall":"ခြံအားလုံးမြင်ကွင်း","tab.alarms":"အချက်ပေးချက်","tab.summary":"ခြံချုပ်","tab.maintenance":"ပြုပြင်ထိန်းသိမ်းမှု","tab.settings":"ဆက်တင်","btn.silence":"🔇 အသံပိတ်","btn.viewAlarms":"အချက်ပေးကြည့်ရန် →","btn.exportCsv":"⬇️ CSV ထုတ်ယူ","btn.print":"🖨️ ပရင့်ထုတ်","flt.all":"အားလုံး","flt.critical":"🔴 အရေးပေါ်","flt.warning":"🟡 သတိပေး","flt.normal":"🟢 ပုံမှန်","flt.offline":"⚫ အော့ဖ်လိုင်း","flt.allZones":"ဇုန်အားလုံး","sort.id":"ဝက်ခြံနံပါတ်အလိုက်","sort.severity":"အရေးပေါ်ဦးစားပေး","sort.tempDesc":"အပူချိန်အမြင့်ဆုံး","sort.ageDesc":"အသက်အကြီးဆုံး","sort.siloAsc":"အစာအနည်းဆုံး","mode.card":"▦ ကတ်","mode.table":"☰ ဇယား","al.centerTitle":"ခြံတစ်ခုလုံး အချက်ပေးစင်တာ","al.silence":"🔇 အသံပိတ်","al.ackAll":"✅ အားလုံးစစ်ဆေးပြီး","al.test":"🧪 စမ်းသပ်ရန်","al.tabOpen":"လက်ရှိအချက်ပေး (Active & Ack)","al.tabActive":"မစစ်ဆေးရသေး","al.tabResolved":"ပြီးစီးမှတ်တမ်း","al.allSev":"အဆင့်အားလုံး","al.allBarns":"ဝက်ခြံအားလုံး","al.searchPh":"Alarm ရှာဖွေရန်...","sum.allBarnsOpt":"ဝက်ခြံအားလုံး (ခြံချုပ်)","sum.chartTemp":"ဝက်ခြံအလိုက် အပူချိန်နှိုင်းယှဉ်ချက် (°C)","sum.chartSilo":"ဆိုင်လိုအစာလက်ကျန် (%)","sum.chartPower":"ဝက်ခြံအလိုက် လျှပ်စစ်စွမ်းအင် (kW)","sum.chart24h":"၂၄ နာရီ ပျမ်းမျှအပူချိန်၊ စိုထိုင်းဆနှင့် လျှပ်စစ်","sum.tableTitle":"ဝက်ခြံအားလုံး နှိုင်းယှဉ်ဇယား","net.modalTitle":"🌐 ကွန်ရက်နှင့် PLC Gateway စစ်ဆေးမှု","net.pingNow":"🔄 Ping စမ်းသပ်ရန်","set.notice":"🔒 ခြံမန်နေဂျာမုဒ် (Monitor-Only): အချက်ပေးကန့်သတ်ချက်နှင့် ဝက်ခြံစာရင်းသာ ပြင်ဆင်နိုင်သည်။","set.threshTitle":"🚨 အချက်ပေးကန့်သတ်ချက်များ","set.saveThresh":"💾 သိမ်းဆည်းရန်","set.dispTitle":"🖥️ War Room ပြသမှုနှင့် ခြံအမည်","set.saveDisp":"💾 သိမ်းဆည်းရန်","dm.prev":"◀ ရှေ့ခြံ","dm.next":"နောက်ခြံ ▶","dm.close":"✕ ပိတ်ရန်","ack.title":"✅ အချက်ပေးလက်ခံအတည်ပြု","ack.cancel":"မလုပ်တော့ပါ","ack.confirm":"✅ အတည်ပြု","st_normal":"ပုံမှန်","st_warning":"သတိပေး","st_critical":"အရေးပေါ်","st_offline":"အော့ဖ်လိုင်း"},"km":{"nav.back":"← ម៉ឺនុយមេ","tab.wall":"ទិដ្ឋភាពកសិដ្ឋាន","tab.alarms":"ការជូនដំណឹង","tab.summary":"សង្ខេបកសិដ្ឋាន","tab.maintenance":"តារាងថែទាំ","tab.settings":"ការកំណត់","btn.silence":"🔇 បិទសំឡេង","btn.viewAlarms":"មើលការជូនដំណឹង →","btn.exportCsv":"⬇️ នាំចេញ CSV","btn.print":"🖨️ បោះពុម្ព","flt.all":"ទាំងអស់","flt.critical":"🔴 ធ្ងន់ធ្ងរ","flt.warning":"🟡 ប្រុងប្រយ័ត្ន","flt.normal":"🟢 ធម្មតា","flt.offline":"⚫ ក្រៅបណ្តាញ","flt.allZones":"គ្រប់តំបន់","sort.id":"តាមលេខរោង","sort.severity":"ធ្ងន់ធ្ងរមុន","sort.tempDesc":"កម្តៅខ្ពស់បំផុត","sort.ageDesc":"អាយុច្រើនបំផុត","sort.siloAsc":"ចំណីតិចបំផុត","mode.card":"▦ កាត","mode.table":"☰ តារាង","al.centerTitle":"មជ្ឈមណ្ឌលជូនដំណឹង Alarm","al.silence":"🔇 បិទសំឡេង","al.ackAll":"✅ ទទួលស្គាល់ទាំងអស់","al.test":"🧪 សាកល្បង Alarm","al.tabOpen":"កំពុងជូនដំណឹង","al.tabActive":"មិនទាន់ទទួលស្គាល់","al.tabResolved":"ប្រវត្តិបានបិទ","al.allSev":"គ្រប់កម្រិត","al.allBarns":"គ្រប់រោងជ្រូក","al.searchPh":"ស្វែងរក Alarm...","sum.allBarnsOpt":"គ្រប់រោងជ្រូក (សង្ខេបកសិដ្ឋាន)","sum.chartTemp":"ប្រៀបធៀបសីតុណ្ហភាពតាមរោង (°C)","sum.chartSilo":"កម្រិតចំណីស៊ីឡូ (%)","sum.chartPower":"ថាមពលអគ្គិសនីតាមរោង (kW)","sum.chart24h":"និន្នាការសីតុណ្ហភាព សំណើម និងអគ្គិសនី 24ម៉ោង","sum.tableTitle":"តារាងប្រៀបធៀបគ្រប់រោងជ្រូក","net.modalTitle":"🌐 ស្ថានភាពបណ្តាញ និង PLC Gateway","net.pingNow":"🔄 សាកល្បង Ping","dm.prev":"◀ រោងមុន","dm.next":"រោងបន្ទាប់ ▶","dm.close":"✕ បិទ","ack.title":"✅ ទទួលស្គាល់ Alarm","ack.cancel":"បោះបង់","ack.confirm":"✅ បញ្ជាក់","st_normal":"ធម្មតា","st_warning":"ប្រុងប្រយ័ត្ន","st_critical":"ធ្ងន់ធ្ងរ","st_offline":"ក្រៅបណ្តាញ"},"id":{"nav.back":"← Menu Utama","tab.wall":"Semua Kandang","tab.alarms":"Pusat Alarm","tab.summary":"Ringkasan Farm","tab.maintenance":"Perawatan","tab.settings":"Pengaturan","btn.silence":"🔇 Senyapkan","btn.viewAlarms":"Lihat Alarm →","btn.exportCsv":"⬇️ Ekspor CSV","btn.print":"🖨️ Cetak Laporan","flt.all":"Semua","flt.critical":"🔴 Kritis","flt.warning":"🟡 Peringatan","flt.normal":"🟢 Normal","flt.offline":"⚫ Offline","flt.allZones":"Semua Zona","sort.id":"Urut ID Kandang","sort.severity":"Kritis Dahulu","sort.tempDesc":"Suhu Tertinggi","sort.ageDesc":"Umur Tertua","sort.siloAsc":"Silo Terendah","mode.card":"▦ Kartu","mode.table":"☰ Tabel","al.centerTitle":"Pusat Alarm Seluruh Peternakan","al.silence":"🔇 Senyapkan Alarm","al.ackAll":"✅ Konfirmasi Semua","al.test":"🧪 Uji Alarm","al.tabOpen":"Aktif & Dikonfirmasi","al.tabActive":"Belum Dikonfirmasi","al.tabResolved":"Riwayat Selesai","al.allSev":"Semua Tingkat","al.allBarns":"Semua Kandang","al.searchPh":"Cari alarm...","sum.allBarnsOpt":"Semua Kandang (Ringkasan Farm)","sum.chartTemp":"Perbandingan Suhu Kandang vs Target (°C)","sum.chartSilo":"Stok Silo Pakan per Kandang (%)","sum.chartPower":"Konsumsi Daya per Kandang (kW)","sum.chart24h":"Tren Suhu, Kelembapan & Daya 24 Jam","sum.tableTitle":"Tabel Perbandingan Semua Kandang","net.modalTitle":"🌐 Monitor Jaringan & PLC Gateway","net.pingNow":"🔄 Ping Sekarang","dm.prev":"◀ Sebelumnya","dm.next":"Berikutnya ▶","dm.close":"✕ Tutup","ack.title":"✅ Konfirmasi Alarm","ack.cancel":"Batal","ack.confirm":"✅ Konfirmasi","st_normal":"Normal","st_warning":"Peringatan","st_critical":"Kritis","st_offline":"Offline"},"tl":{"nav.back":"← Menu","tab.wall":"Lahat ng Kulungan","tab.alarms":"Sentro ng Alarm","tab.summary":"Buod ng Farm","tab.maintenance":"Maintenance","tab.settings":"Mga Setting","btn.silence":"🔇 Tahimikin","btn.viewAlarms":"Tingnan ang Alarm →","btn.exportCsv":"⬇️ I-export CSV","btn.print":"🖨️ I-print","flt.all":"Lahat","flt.critical":"🔴 Kritikal","flt.warning":"🟡 Babala","flt.normal":"🟢 Normal","flt.offline":"⚫ Offline","flt.allZones":"Lahat ng Zone","sort.id":"Ayon sa ID","sort.severity":"Kritikal Muna","sort.tempDesc":"Pinakamainit","sort.ageDesc":"Pinakamatanda","sort.siloAsc":"Pinakamababang Silo","mode.card":"▦ Cards","mode.table":"☰ Talahanayan","al.centerTitle":"Sentro ng Alarm sa Buong Farm","al.silence":"🔇 Patayin ang Tunog","al.ackAll":"✅ Tanggapin Lahat","al.test":"🧪 Subukan Alarm","al.tabOpen":"Aktibo at Tinanggap","al.tabActive":"Hindi pa Natatanggap","al.tabResolved":"Kasaysayan","al.allSev":"Lahat ng Antas","al.allBarns":"Lahat ng Kulungan","al.searchPh":"Maghanap ng alarm...","sum.allBarnsOpt":"Lahat ng Kulungan (Buod)","sum.chartTemp":"Temperatura vs Target (°C)","sum.chartSilo":"Antas ng Silo (%)","sum.chartPower":"Konsumo ng Kuryente (kW)","sum.chart24h":"24h Temperatura, Halumigmig at Kuryente","sum.tableTitle":"Buod ng Lahat ng Kulungan","net.modalTitle":"🌐 Monitor ng Network at PLC","net.pingNow":"🔄 Ping Ngayon","dm.prev":"◀ Nakaraan","dm.next":"Susunod ▶","dm.close":"✕ Isara","ack.title":"✅ Tanggapin ang Alarm","ack.cancel":"Kanselahin","ack.confirm":"✅ Kumpirmahin","st_normal":"Normal","st_warning":"Babala","st_critical":"Kritikal","st_offline":"Offline"},"ko":{"nav.back":"← 메인 메뉴","tab.wall":"농장 전체","tab.alarms":"경보 센터","tab.summary":"농장 요약","tab.maintenance":"유지보수","tab.settings":"설정","btn.silence":"🔇 음소거","btn.viewAlarms":"경보 보기 →","btn.exportCsv":"⬇️ CSV 내보내기","btn.print":"🖨️ 보고서 인쇄","flt.all":"전체","flt.critical":"🔴 위급","flt.warning":"🟡 주의","flt.normal":"🟢 정상","flt.offline":"⚫ 오프라인","flt.allZones":"전체 구역","sort.id":"돈사 번호순","sort.severity":"위급 우선","sort.tempDesc":"고온 우선","sort.ageDesc":"고일령 우선","sort.siloAsc":"사료 부족순","mode.card":"▦ 카드","mode.table":"☰ 표","al.centerTitle":"농장 통합 경보 센터","al.silence":"🔇 경보 음소거","al.ackAll":"✅ 모두 확인","al.test":"🧪 경보 테스트","al.tabOpen":"활성 경보 (Active & Ack)","al.tabActive":"미확인 경보","al.tabResolved":"해결 이력","al.allSev":"모든 등급","al.allBarns":"전체 돈사","al.searchPh":"경보 검색...","sum.allBarnsOpt":"전체 돈사 (농장 요약)","sum.chartTemp":"돈사별 온도 vs 목표 (°C)","sum.chartSilo":"돈사별 사일로 잔량 (%)","sum.chartPower":"돈사별 소비 전력 (kW)","sum.chart24h":"24시간 평균 온도·습도 및 총 전력 추이","sum.tableTitle":"전체 돈사 비교 요약표","net.modalTitle":"🌐 네트워크 및 PLC 게이트웨이","net.pingNow":"🔄 지금 Ping","dm.prev":"◀ 이전 돈사","dm.next":"다음 돈사 ▶","dm.close":"✕ 닫기","ack.title":"✅ 경보 확인","ack.cancel":"취소","ack.confirm":"✅ 확인 완료","st_normal":"정상","st_warning":"주의","st_critical":"위급","st_offline":"오프라인"},"ja":{"nav.back":"← メインメニュー","tab.wall":"全棟一覧","tab.alarms":"警報センター","tab.summary":"農場サマリー","tab.maintenance":"保守点検","tab.settings":"設定","btn.silence":"🔇 消音","btn.viewAlarms":"警報を見る →","btn.exportCsv":"⬇️ CSV 出力","btn.print":"🖨️ 印刷","flt.all":"すべて","flt.critical":"🔴 危険","flt.warning":"🟡 警戒","flt.normal":"🟢 正常","flt.offline":"⚫ オフライン","flt.allZones":"全ゾーン","sort.id":"豚舎番号順","sort.severity":"危険優先","sort.tempDesc":"高温優先","sort.ageDesc":"高日齢優先","sort.siloAsc":"飼料残量少順","mode.card":"▦ カード","mode.table":"☰ テーブル","al.centerTitle":"農場統合警報センター","al.silence":"🔇 警報消音","al.ackAll":"✅ すべて確認","al.test":"🧪 警報テスト","al.tabOpen":"発生中 (Active & Ack)","al.tabActive":"未確認警報","al.tabResolved":"解決済み履歴","al.allSev":"全レベル","al.allBarns":"全豚舎","al.searchPh":"警報を検索...","sum.allBarnsOpt":"全豚舎（農場サマリー）","sum.chartTemp":"豚舎別温度 vs 目標 (°C)","sum.chartSilo":"豚舎別サイロ残量 (%)","sum.chartPower":"豚舎別消費電力 (kW)","sum.chart24h":"24時間平均温度・湿度・総電力推移","sum.tableTitle":"全豚舎比較サマリー表","net.modalTitle":"🌐 ネットワーク・PLC ゲートウェイ","net.pingNow":"🔄 Ping 実行","dm.prev":"◀ 前の豚舎","dm.next":"次の豚舎 ▶","dm.close":"✕ 閉じる","ack.title":"✅ 警報確認","ack.cancel":"キャンセル","ack.confirm":"✅ 確認済みにする","st_normal":"正常","st_warning":"警戒","st_critical":"危険","st_offline":"オフライン"}};
+    Object.keys(fullExtra).forEach(function (lc) {
+      T[lc] = Object.assign({}, T[lc] || {}, fullExtra[lc]);
+    });
+  })();
+
+  var FARM_PREFIX = {
+    th: 'ฟาร์ม ', en: 'Farm ', vi: 'Trang trại ', zh: '豬場 ', 'zh-CN': '猪场 ',
+    my: 'ဝက်ခြံ ', km: 'កសិដ្ឋាន ', lo: 'ຟາມ ', id: 'Peternakan ', tl: 'Farm ', ko: '농장 ', ja: '農場 '
+  };
+  function farmNameLocalized(raw) {
+    var s = String(raw || '').trim();
+    if (!s || ui.lang === 'th') return s;
+    var pfx = FARM_PREFIX[ui.lang] || 'Farm ';
+    return s.replace(/^ฟาร์มสุกรขุนs*/, pfx).replace(/^ฟาร์มs*/, pfx);
+  }
+
+  var EXTRA_LANGS = [
+    { code: 'zh-CN', short: 'CN', native: '简体中文', en: 'Chinese (Simplified)', svg: '<svg viewBox="0 0 30 20" class="flag-svg" aria-hidden="true"><rect width="30" height="20" fill="#DE2910"/><polygon points="5,2.5 5.9,5.3 3.5,3.6 6.5,3.6 4.1,5.3" fill="#FFDE00"/><circle cx="9.5" cy="2.2" r="0.7" fill="#FFDE00"/><circle cx="11" cy="3.8" r="0.7" fill="#FFDE00"/><circle cx="11" cy="6" r="0.7" fill="#FFDE00"/><circle cx="9.5" cy="7.5" r="0.7" fill="#FFDE00"/></svg>' },
+    { code: 'my', short: 'MY', native: 'မြန်မာ', en: 'Myanmar', svg: '<svg viewBox="0 0 30 20" class="flag-svg" aria-hidden="true"><rect width="30" height="6.67" fill="#FECB00"/><rect y="6.67" width="30" height="6.67" fill="#34B233"/><rect y="13.33" width="30" height="6.67" fill="#EA2839"/><polygon points="15,4 16.5,8.6 21.3,8.6 17.4,11.4 18.9,16 15,13.2 11.1,16 12.6,11.4 8.7,8.6 13.5,8.6" fill="#fff"/></svg>' },
+    { code: 'km', short: 'KH', native: 'ភាសាខ្មែរ', en: 'Khmer', svg: '<svg viewBox="0 0 30 20" class="flag-svg" aria-hidden="true"><rect width="30" height="5" fill="#032EA1"/><rect y="5" width="30" height="10" fill="#E00025"/><rect y="15" width="30" height="5" fill="#032EA1"/><path d="M11,13 L11,10 L13,10 L13,8 L15,6.5 L17,8 L17,10 L19,10 L19,13 Z" fill="#fff"/></svg>' },
+    { code: 'lo', short: 'LA', native: 'ພາສາລາວ', en: 'Lao', svg: '<svg viewBox="0 0 30 20" class="flag-svg" aria-hidden="true"><rect width="30" height="5" fill="#CE1126"/><rect y="5" width="30" height="10" fill="#002868"/><rect y="15" width="30" height="5" fill="#CE1126"/><circle cx="15" cy="10" r="3.5" fill="#fff"/></svg>' },
+    { code: 'id', short: 'ID', native: 'Bahasa Indonesia', en: 'Indonesian', svg: '<svg viewBox="0 0 30 20" class="flag-svg" aria-hidden="true"><rect width="30" height="10" fill="#FF0000"/><rect y="10" width="30" height="10" fill="#FFFFFF"/></svg>' },
+    { code: 'tl', short: 'PH', native: 'Filipino', en: 'Tagalog', svg: '<svg viewBox="0 0 30 20" class="flag-svg" aria-hidden="true"><rect width="30" height="10" fill="#0038A8"/><rect y="10" width="30" height="10" fill="#CE1126"/><polygon points="0,0 13,10 0,20" fill="#fff"/><circle cx="4.5" cy="10" r="2.2" fill="#FCD116"/></svg>' },
+    { code: 'ko', short: 'KR', native: '한국어', en: 'Korean', svg: '<svg viewBox="0 0 30 20" class="flag-svg" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><path d="M15,6 A4,4 0 0,1 15,14 A2,2 0 0,1 15,10 A2,2 0 0,0 15,6 Z" fill="#CD2E3A"/><path d="M15,14 A4,4 0 0,1 15,6 A2,2 0 0,1 15,10 A2,2 0 0,0 15,14 Z" fill="#0047A0"/></svg>' },
+    { code: 'ja', short: 'JP', native: '日本語', en: 'Japanese', svg: '<svg viewBox="0 0 30 20" class="flag-svg" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.5" fill="#BC002D"/></svg>' }
+  ];
+
+  var BARN_PREFIX = {
+    th: 'โรงเรือน ', en: 'Barn ', vi: 'Chuồng ', zh: '豬舍 ', 'zh-CN': '猪舍 ',
+    my: 'ဝက်ခြံ ', km: 'រោងជ្រូក ', lo: 'ໂຮງເຮືອນ ', id: 'Kandang ', tl: 'Kulungan ', ko: '돈사 ', ja: '豚舎 '
+  };
+  function barnName(b) {
+    if (!b || !b.name) return '';
+    var pfx = BARN_PREFIX[ui.lang] || 'Barn ';
+    return String(b.name).replace(/^โรงเรือน\s*/, pfx);
+  }
+
+  var PHRASE_I18N = {
+    lo: {
+      'Barn Status': 'ສະຖານະໂຮງເຮືອນທັງໝົດ', 'Unacked Alarms': 'Alarm ຍັງບໍ່ຮັບຊາບ',
+      'Total Fattening Pigs': 'ໝູຂຸນລວມທັງຟາມ', 'Farm Avg Climate': 'ສະພາບແວດລ້ອມສະເລ່ຍ',
+      'Total Farm Power': 'ກຳລັງໄຟຟ້າລວມທັງຟາມ', 'Daily Feed & Silos': 'ອາຫານວັນນີ້ & ໄຊໂລລວມ',
+      'Crit': 'ວິກິດ', 'Warn': 'ເຝົ້າລະວັງ', 'Cap': 'ຄວາມຈຸ', 'Market': 'ພ້ອມຈັບ', 'barns': 'ຫຼັງ',
+      'Wind': 'ລົມ', 'Today': 'ວັນນີ້', 'Fans': 'ພັດລົມ', 'Stock': 'ຄົງເຫຼືອ', 'd': 'ວັນ', 'low': 'ຫຼັງຕ່ຳ',
+      'Indoor Temp': 'ອຸນຫະພູມໃນໂຮງ', 'Humidity': 'ຄວາມຊື້ນ', 'Airflow': 'ຄວາມໄວລົມ', 'Tgt': 'ເປົ້າ',
+      'Age': 'ອາຍຸ', 'hd': 'ໂຕ', 'Silo': 'ໄຊໂລ', 'Feed': 'ອາຫານ',
+      'Batch ': 'ລຸ້ນ ', 'Age ': 'ອາຍຸ ', ' days': ' ວັນ', 'Updated ': 'ອັບເດດລ່າສຸດ ',
+      'No active alarms in this barn': 'ບໍ່ມີ Alarm ຄ້າງໃນໂຮງເຮືອນນີ້',
+      'Limit: ': 'ເກນ: ', 'Acked': 'ຮັບຊາບແລ້ວ', 'Ack': 'ຮັບຊາບ',
+      'Monitor-Only Mode: Full telemetry visibility. PLC actuator controls are locked from War Room.': 'ໂໝດຕິດຕາມຢ່າງດຽວ (Monitor-Only): ເບິ່ງຄ່າເຊັນເຊີ ແລະ ສະຖານະອຸປະກອນໄດ້ທຸກຈຸດ ແຕ່ລັອກການສັ່ງປິດ/ເປີດ PLC ຈາກຫ້ອງ War Room',
+      'Indoor Avg Temp': 'ອຸນຫະພູມສະເລ່ຍ (ໃນໂຮງ)', 'Target': 'ເປົ້າໝາຍ',
+      'Front / Mid / Back': 'ໜ້າ / ກາງ / ຫຼັງ', 'Outdoor': 'ນອກໂຮງ',
+      'Humidity / THI': 'ຄວາມຊື້ນ / THI', 'Airflow / Pressure': 'ຄວາມໄວລົມ / ແຮງດັນ',
+      'Pigs / Avg Weight': 'ໝູຂຸນ / ນ້ຳໜັກສະເລ່ຍ', 'Avg': 'ສະເລ່ຍ', 'Mort.': 'ອັດຕາຕາຍ',
+      'Mortality': 'ອັດຕາຕາຍສະສົມ', 'Silo / Feed Today': 'ໄຊໂລອາຫານ / ກິນວັນນີ້',
+      'Power / Today kWh': 'ກຳລັງໄຟຟ້າ / ວັນນີ້',
+      '24h Temp vs Target & Humidity': 'ແນວໂນ້ມອຸນຫະພູມທຽບເປົ້າໝາຍ & ຄວາມຊື້ນ (24 ຊມ.)',
+      'Equipment Status (Read-Only)': 'ສະຖານະອຸປະກອນ (ອ່ານຢ່າງດຽວ)',
+      'Exhaust Fans Running': 'ພັດລົມລະບາຍອາກາດກຳລັງເຮັດວຽກ',
+      'Barn Alarms': 'Alarm ຂອງໂຮງເຮືອນນີ້',
+      'Feed Motor Current (Auger / Chain)': 'ກະແສມໍເຕີຊຸດປ້ອນອາຫານ (Auger / Chain)',
+      'Water Flow Meter (WF / WD)': 'ອຸປະກອນວັດປະລິມານນ້ຳ (Water Flow Meter — WF / WD)',
+      'All Barn Connections': 'ສະຖານະເຊື່ອມຕໍ່ທຸກຫຼັງ',
+      'Manage / Test Network': 'ຈັດການ / ທົດສອບ Network',
+      'Temp (°C)': 'ອຸນຫະພູມ (°C)', 'Target (°C)': 'ເປົ້າໝາຍ (°C)', 'RH (%)': 'ຄວາມຊື້ນ (%)',
+      /* __SP_LO_MORE__ */ "Fattening Barns":"ໂຮງເຮືອນໝູຂຸນ","more":"ລາຍການອື່ນ","Unacked":"ຍັງບໍ່ຮັບຊາບ","Immediate action required":"ຕ້ອງກວດສອບທັນທີ","Monitor & schedule action":"ເຝົ້າລະວັງ ແລະ ວາງແຜນແກ້ໄຂ","Acknowledged":"ຮັບຊາບແລ້ວ","In progress":"ກຳລັງດຳເນີນການ","Resolved History":"ປະຫວັດທີ່ປິດແລ້ວ","Returned to normal":"ກັບສູ່ສະພາບປົກກະຕິ","All Barns":"ທຸກໂຮງເຮືອນ","No alarms matching the selected filter":"ບໍ່ພົບ Alarm ຕາມເງື່ອນໄຂທີ່ເລືອກ","Time":"ເວລາ","Severity":"ຄວາມຮຸນແຮງ","Alarm Description":"ລາຍລະອຽດ Alarm","Current":"ຄ່າປັດຈຸບັນ","Threshold":"ເກນ","State":"ສະຖານະ","Action":"ຈັດການ","Resolved":"ປິດແລ້ວ","Clear":"ລ້າງ","All Barns (Farm Overview)":"ທຸກໂຮງເຮືອນ (ພາບລວມທັງຟາມ)","Executive Farm Overview Summary":"ສະຫຼຸບຜົນພາບລວມທັງຟາມ","Building Summary Report":"ລາຍງານສະຫຼຸບລາຍໂຮງເຮືອນ","Feed & Silo Reorder Planner":"ປະລິມານອາຫານ & ແຜນສັ່ງອາຫານສຳຮອງ","Energy Efficiency by Fan Mode (All-EC vs Hybrid vs All-AC)":"ປຽບທຽບປະສິດທິພາບພະລັງງານຕາມໂໝດພັດລົມ","Market Harvest Pipeline (Target 105 kg)":"ແຜນກຽມຈັບໝູຂຸນຈຳໜ່າຍ (ເປົ້າໝາຍ 105 kg)","Total Pigs / Barns":"ໝູຂຸນລວມ / ໂຮງເຮືອນ","Farm Avg Weight":"ນ້ຳໜັກສະເລ່ຍທັງຟາມ","Avg FCR / Mortality":"FCR ສະເລ່ຍ / ອັດຕາຕາຍ","Total Daily Feed":"ອາຫານລວມວັນນີ້","Today Electricity":"ຄ່າໄຟຟ້າວັນນີ້","Farm Health Score":"ຄະແນນສຸຂະພາບຟາມ","OK":"ປົກກະຕິ","Urgent Repair (Critical)":"ສ້ອມດ່ວນ (ວິກິດ)","Warning / PM Due Soon":"ເຝົ້າລະວັງ / ໃກ້ຄົບກຳນົດ","All Equipment Healthy":"ອຸປະກອນປົກກະຕິທຸກຈຸດ","Auger / Chain Current Alert":"ເຕືອນກະແສ Auger / Chain","Maint Status":"ສະຖານະສ້ອມແປງ","Fans & Drive":"ພັດລົມ & ໄດເວີ","Fan Clean":"ເປົ່າຝຸ່ນພັດລົມ","Belt/Bearing":"ສາຍພານ/ລູກປືນ","Pad Flush":"ລ້າງ Pad","Required Action / Manager Note":"ລາຍການທີ່ຕ້ອງສ້ອມ / ກວດສອບ","🔴 Critical":"🔴 ວິກິດ","🟡 Warning":"🟡 ເຝົ້າລະວັງ","🟢 OK":"🟢 ປົກກະຕິ","🟢 Normal — No pending repairs":"🟢 ປົກກະຕິ — ບໍ່ພົບງານສ້ອມຄ້າງ","Barn":"ໂຮງເຮືອນ","Zone":"ໂຊນ","Network":"ເຄືອຂ່າຍ","Status":"ສະຖານະ","Pigs":"ໝູຂຸນ","Temp/Tgt":"ອຸນຫະພູມ/ເປົ້າ","Fan Mode":"ໂໝດພັດລົມ","Power":"ກຳລັງໄຟ","Network Diag":"ຈັດການ / ທົດສອບ Network","All Zones":"ທຸກໂຊນ","Menu":"ເມນູຫຼັກ"
+    },
+    'zh-CN': {
+      'Barn Status': '猪舍总状态', 'Unacked Alarms': '未确认报警', 'Total Fattening Pigs': '全场育肥猪总数',
+      'Farm Avg Climate': '全场平均环境', 'Total Farm Power': '全场总功率', 'Daily Feed & Silos': '今日料量与料塔',
+      'Indoor Avg Temp': '舍内平均温度', 'Front / Mid / Back': '前 / 中 / 后', 'Humidity / THI': '湿度 / THI',
+      'Airflow / Pressure': '风速 / 静压', 'Pigs / Avg Weight': '存栏数 / 均重', 'Silo / Feed Today': '料塔 / 今日耗料',
+      'Power / Today kWh': '实时功率 / 今日耗电', '24h Temp vs Target & Humidity': '24小时温度与湿度趋势',
+      'Equipment Status (Read-Only)': '设备状态（只读）', 'Exhaust Fans Running': '运行风机数', 'Barn Alarms': '本舍报警',
+      'Feed Motor Current (Auger / Chain)': '喂料电机电流 (螺旋 / 链条)', 'Water Flow Meter (WF / WD)': '水流量计 (WF / WD)',
+      'Monitor-Only Mode: Full telemetry visibility. PLC actuator controls are locked from War Room.': '仅监控模式 (Monitor-Only)：可查看全部传感器数据，禁止从监控室直接操作 PLC 设备。'
+    },
+    my: {
+      'Barn Status': 'ဝက်ခြံအားလုံးအခြေအနေ', 'Unacked Alarms': 'မစစ်ဆေးရသေးသော Alarm', 'Total Fattening Pigs': 'ခြံတစ်ခုလုံးဝက်ကောင်ရေ',
+      'Farm Avg Climate': 'ပျမ်းမျှပတ်ဝန်းကျင်', 'Total Farm Power': 'စုစုပေါင်းလျှပ်စစ်', 'Daily Feed & Silos': 'ယနေ့အစာနှင့် ဆိုင်လို',
+      'Indoor Avg Temp': 'အတွင်းပျမ်းမျှအပူချိန်', 'Humidity / THI': 'စိုထိုင်းဆ / THI', 'Airflow / Pressure': 'လေအမြန် / ဖိအား',
+      'Equipment Status (Read-Only)': 'စက်ပစ္စည်းအခြေအနေ', 'Barn Alarms': 'ဤဝက်ခြံ၏ Alarm များ'
+    },
+    km: {
+      'Barn Status': 'ស្ថានភាពរោងជ្រូកទាំងអស់', 'Unacked Alarms': 'Alarm មិនទាន់ទទួលស្គាល់', 'Total Fattening Pigs': 'ជ្រូកសរុបក្នុងកសិដ្ឋាន',
+      'Farm Avg Climate': 'អាកាសធាតុមធ្យម', 'Total Farm Power': 'ថាមពលអគ្គិសនីសរុប', 'Daily Feed & Silos': 'ចំណីថ្ងៃនេះ និងស៊ីឡូ',
+      'Indoor Avg Temp': 'សីតុណ្ហភាពមធ្យមក្នុងរោង', 'Humidity / THI': 'សំណើម / THI', 'Airflow / Pressure': 'ល្បឿនខ្យល់ / សម្ពាធ',
+      'Equipment Status (Read-Only)': 'ស្ថានភាពឧបករណ៍', 'Barn Alarms': 'ការជូនដំណឹងនៃរោងនេះ'
+    }
+  };
+
+  var ALARM_I18N = {
+    lo: {
+      'PLC Connection Lost (Offline)': 'ຂາດການເຊື່ອມຕໍ່ PLC (ອອບລາຍ)',
+      'Critical High Temperature': 'ອຸນຫະພູມສູງວິກິດ',
+      'High Temperature Warning': 'ອຸນຫະພູມສູງກວ່າເກນ',
+      'Critical Low Temperature': 'ອຸນຫະພູມຕ່ຳວິກິດ',
+      'Low Temperature Warning': 'ອຸນຫະພູມຕ່ຳກວ່າເກນ',
+      'High Relative Humidity': 'ຄວາມຊື້ນສຳພັດສູງເກີນເກນ',
+      'Low Relative Humidity': 'ຄວາມຊື້ນສຳພັດຕ່ຳເກີນເກນ',
+      'Low Airflow Velocity': 'ຄວາມໄວລົມຕ່ຳກວ່າເກນ',
+      'Critical Low Silo Feed': 'ອາຫານໃນໄຊໂລຕ່ຳວິກິດ',
+      'Low Silo Feed (Reorder Soon)': 'ອາຫານໃນໄຊໂລຕ່ຳ (ກຽມສັ່ງເພີ່ມ)',
+      'Elevated Mortality Rate': 'ອັດຕາຕາຍສະສົມສູງກວ່າເກນ',
+      'High Water Flow / Possible Leak (Water Meter DN25)': 'ອັດຕາໃຊ້ນ້ຳສູງຜິດປົກກະຕິ (ກວດທໍ່ຮົ່ວ · DN25)',
+      'Low Water Consumption (Check Valve / Pressure / Health)': 'ປະລິມານນ້ຳກິນຕ່ຳກວ່າເກນ (ກວດວາວນ້ຳ)',
+      'Feed CT Sensor Fault (<3.60 mA · Wire Break / Dwyer CCT40-100)': 'ເຊັນເຊີວັດກະແສອາຫານຂັດຂ້ອງ (<3.60 mA · Dwyer CCT40-100)',
+      'Feed Motor ON but Silo Weight Not Dropping (CT Low / Bridging)': 'ມໍເຕີອາຫານເດີນ ແຕ່ນ້ຳໜັກໄຊໂລບໍ່ຫຼຸດ (CT ຕ່ຳ / ໂສ້ຂາດ)',
+      'Feed Drive Overcurrent / Jam': 'ຊຸດອາຫານ Auger/Chain ກະແສເກີນວິກິດ (ລູກປືນ/ໂສ້ຕິດ)',
+      'Elevated Feed Drive Current (Check Bearing)': 'ກະແສມໍເຕີຊຸດອາຫານສູງຜິດປົກກະຕິ (ກວດລູກປືນ/ໂສ້)',
+      '[TEST] Abnormal High Temperature Alert (War Room Test)': '[ທົດສອບ] ແຈ້ງເຕືອນອຸນຫະພູມສູງຜິດປົກກະຕິ'
+    }
+  };
+
+  function tr(key) {
+    return (T[ui.lang] && T[ui.lang][key]) || (T.en && T.en[key]) || T.th[key] || key;
+  }
   function L(th, en, vi, zh) {
-    if (ui.lang === 'en') return en || th;
+    if (ui.lang === 'th') return th;
     if (ui.lang === 'vi') return vi || en || th;
     if (ui.lang === 'zh') return zh || en || th;
-    return th;
+    var map = PHRASE_I18N[ui.lang];
+    if (map && en && map[en]) return map[en];
+    if (ui.lang === 'zh-CN') return zh || en || th;
+    return en || th;
   }
   function alarmTitle(a) {
-    if (ui.lang === 'en') return a.titleEn || a.titleTh;
+    if (!a) return '';
+    if (ui.lang === 'th') return a.titleTh;
     if (ui.lang === 'vi') return a.titleVi || a.titleEn || a.titleTh;
-    if (ui.lang === 'zh') return a.titleZh || a.titleEn || a.titleTh;
-    return a.titleTh;
+    if (ui.lang === 'zh' || ui.lang === 'zh-CN') return a.titleZh || a.titleEn || a.titleTh;
+    var aMap = ALARM_I18N[ui.lang];
+    if (aMap && a.titleEn) {
+      if (aMap[a.titleEn]) return aMap[a.titleEn];
+      if (ui.lang === 'lo') {
+        if (a.titleEn.indexOf('Fan Modbus Comm Loss') === 0) return a.titleEn.replace('Fan Modbus Comm Loss', 'ພັດລົມຂາດການສື່ສານ Modbus');
+        if (a.titleEn.indexOf('Fan Stall / Belt Slip') === 0) return a.titleEn.replace('Fan Stall / Belt Slip', 'ພັດລົມຂັດຂ້ອງ / ສາຍພານລື່ນ');
+        if (a.titleEn.indexOf('High Fan Drive Temp') === 0) return a.titleEn.replace('High Fan Drive Temp', 'ໄດເວີພັດລົມຮ້ອນເກີນ');
+      }
+    }
+    return a.titleEn || a.titleTh;
   }
   function stageName(stage) {
     if (!stage) return '';
-    if (ui.lang === 'en') return stage.en;
+    if (ui.lang === 'th') return stage.th.split(' ')[0];
     if (ui.lang === 'vi') return stage.vi || stage.en;
-    if (ui.lang === 'zh') return stage.zh || stage.en;
-    return stage.th.split(' ')[0];
+    if (ui.lang === 'zh' || ui.lang === 'zh-CN') return stage.zh || stage.en;
+    if (ui.lang === 'lo') {
+      var loSt = { 'Starter': 'ເລີ່ມຂຸນ', 'Grower': 'ໝູລຸ້ນ', 'Finisher': 'ຂຸນປາຍ', 'Market Ready': 'ພ້ອມຈັບ' };
+      return loSt[stage.en] || stage.en;
+    }
+    return stage.en;
   }
   function fanModeBadge(mode) {
     var m = mode === 'all_ec' ? 'all_ec' : (mode === 'all_ac' ? 'all_ac' : 'hybrid');
@@ -3388,11 +3856,15 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
 
   function fmtDuration(ms) {
     var sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
-    if (sec < 60) return sec + (ui.lang === 'en' ? 's' : ' วินาที');
+    var uS = ui.lang === 'th' ? ' วินาที' : (ui.lang === 'lo' ? ' ວິນາທີ' : ((ui.lang === 'zh' || ui.lang === 'zh-CN') ? ' 秒' : 's'));
+    var uMFull = ui.lang === 'th' ? ' นาที' : (ui.lang === 'lo' ? ' ນາທີ' : ((ui.lang === 'zh' || ui.lang === 'zh-CN') ? ' 分' : 'm'));
+    var uH = ui.lang === 'th' ? ' ชม. ' : (ui.lang === 'lo' ? ' ຊມ. ' : ((ui.lang === 'zh' || ui.lang === 'zh-CN') ? ' 時 ' : 'h '));
+    var uM = ui.lang === 'th' ? ' น.' : (ui.lang === 'lo' ? ' ນ.' : ((ui.lang === 'zh' || ui.lang === 'zh-CN') ? ' 分' : 'm'));
+    if (sec < 60) return sec + uS;
     var min = Math.floor(sec / 60);
-    if (min < 60) return min + (ui.lang === 'en' ? 'm' : ' นาที');
+    if (min < 60) return min + uMFull;
     var hr = Math.floor(min / 60);
-    return hr + (ui.lang === 'en' ? 'h ' : ' ชม. ') + (min % 60) + (ui.lang === 'en' ? 'm' : ' น.');
+    return hr + uH + (min % 60) + uM;
   }
 
   function toast(msg) {
@@ -3479,7 +3951,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
   // THEME, LANGUAGE & TV AUTO-CYCLE
   // ============================================================
   function applyTheme() {
-    var theme = E.getConfig().display.theme || 'dark';
+    var theme = E.getConfig().display.theme || 'light';
     document.body.setAttribute('data-theme', theme);
     var btn = document.getElementById('btnTheme');
     if (btn) btn.textContent = theme === 'dark' ? '🌙' : '☀️';
@@ -3523,13 +3995,25 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
     document.querySelectorAll('#langFlags .flag-btn').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-lang') === ui.lang);
     });
+    var extra = EXTRA_LANGS.find(function (x) { return x.code === ui.lang; });
+    var moreBtn = document.getElementById('btnLangMore');
+    if (moreBtn) {
+      moreBtn.classList.toggle('active', !!extra);
+      moreBtn.innerHTML = extra ? (extra.svg + '<span>' + extra.short + '</span><span>▾</span>') : '<span>🌐</span><span>▾</span>';
+    }
+    var pop = document.getElementById('langPopover');
+    if (pop) {
+      pop.querySelectorAll('.lang-pop-item').forEach(function (it) {
+        it.classList.toggle('active', it.getAttribute('data-lang') === ui.lang);
+      });
+    }
     document.querySelectorAll('[data-t]').forEach(function (el) {
       var k = el.getAttribute('data-t');
-      if (T[ui.lang] && T[ui.lang][k]) el.textContent = T[ui.lang][k];
+      el.textContent = tr(k);
     });
     document.querySelectorAll('[data-t-ph]').forEach(function (el) {
       var k = el.getAttribute('data-t-ph');
-      if (T[ui.lang] && T[ui.lang][k]) el.setAttribute('placeholder', T[ui.lang][k]);
+      el.setAttribute('placeholder', tr(k));
     });
     renderAll();
   }
@@ -3559,7 +4043,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
     var net = E.getNetworkStatus();
 
     var hdrName = document.getElementById('hdrFarmName');
-    if (hdrName) hdrName.textContent = cfg.farmName + ' · ' + sum.totalBarns + ' ' + L('โรงเรือนสุกรขุน', 'Fattening Barns', 'Chuồng heo thịt', '育肥豬舍');
+    if (hdrName) hdrName.textContent = farmNameLocalized(cfg.farmName) + ' · ' + sum.totalBarns + ' ' + L('โรงเรือนสุกรขุน', 'Fattening Barns', 'Chuồng heo thịt', '育肥豬舍');
 
     // Network Status Pill
     var netBtn = document.getElementById('btnNetStatus');
@@ -3612,7 +4096,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
         var top = unacked[0];
         var title = alarmTitle(top);
         var extra = unacked.length > 1 ? ('  (+' + (unacked.length - 1) + ' ' + L('รายการอื่น', 'more', 'mục khác', '項') + ')') : '';
-        tickerMsg.textContent = '[' + top.barnName + '] ' + title + ' — ' + top.valueStr + extra;
+        tickerMsg.textContent = '[' + barnName({ name: top.barnName }) + '] ' + title + ' — ' + top.valueStr + extra;
       }
     }
     applySoundButton();
@@ -3648,8 +4132,8 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
     var kpiEl = document.getElementById('wallKpiStrip');
     if (kpiEl) {
       kpiEl.innerHTML =
-        '<div class="kpi-card">' +
-          '<div class="kpi-lbl"><span>' + L('สถานะโรงเรือนทั้งหมด', 'Barn Status') + '</span><span>🏠</span></div>' +
+        '<div class="kpi-card clickable" onclick="window.__wrJumpKpi(\'network\')" title="' + L('คลิกดูสถานะการเชื่อมต่อทุกโรงเรือน', 'Click to view all barn connections') + '">' +
+          '<div class="kpi-lbl"><span>' + L('สถานะโรงเรือนทั้งหมด', 'Barn Status') + '</span><span>🏠 ↗</span></div>' +
           '<div class="kpi-val tnum">' + sum.online + '<span style="font-size:16px;color:var(--text-mute)">/' + sum.totalBarns + '</span></div>' +
           '<div class="kpi-sub">' +
             '<span class="pill-dot c-ok"><i style="background:var(--ok)"></i>' + sum.normal + '</span>' +
@@ -3659,32 +4143,32 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
           '</div>' +
         '</div>' +
 
-        '<div class="kpi-card clickable" onclick="window.__wrJumpAlarms()">' +
-          '<div class="kpi-lbl"><span>' + L('Alarm ยังไม่รับทราบ', 'Unacked Alarms') + '</span><span>🚨</span></div>' +
+        '<div class="kpi-card clickable" onclick="window.__wrJumpAlarms()" title="' + L('คลิกดูรายการแจ้งเตือนทั้งหมด', 'Click to view all alarms') + '">' +
+          '<div class="kpi-lbl"><span>' + L('Alarm ยังไม่รับทราบ', 'Unacked Alarms') + '</span><span>🚨 ↗</span></div>' +
           '<div class="kpi-val tnum ' + (sum.critUnacked > 0 ? 'c-crit' : (sum.warnUnacked > 0 ? 'c-warn' : 'c-ok')) + '">' + sum.unackedTotal + '</div>' +
           '<div class="kpi-sub">' + L('วิกฤต', 'Crit') + ': <b>' + sum.critUnacked + '</b> · ' + L('เฝ้าระวัง', 'Warn') + ': <b>' + sum.warnUnacked + '</b></div>' +
         '</div>' +
 
-        '<div class="kpi-card">' +
-          '<div class="kpi-lbl"><span>' + L('สุกรขุนรวมทั้งฟาร์ม', 'Total Fattening Pigs') + '</span><span>🐷</span></div>' +
+        '<div class="kpi-card clickable" onclick="window.__wrJumpKpi(\'summary_pigs\')" title="' + L('คลิกดูแผนจับสุกรและสรุปรายโรงเรือน', 'Click to view pig count & harvest plan') + '">' +
+          '<div class="kpi-lbl"><span>' + L('สุกรขุนรวมทั้งฟาร์ม', 'Total Fattening Pigs') + '</span><span>🐷 ↗</span></div>' +
           '<div class="kpi-val tnum">' + sum.totalPigs.toLocaleString() + '</div>' +
           '<div class="kpi-sub">' + L('ความจุ', 'Cap') + ' ' + sum.occupancyPct + '% · ' + L('พร้อมจับ', 'Market') + ' <b>' + sum.readyToMarket + '</b> ' + L('หลัง', 'barns') + '</div>' +
         '</div>' +
 
-        '<div class="kpi-card">' +
-          '<div class="kpi-lbl"><span>' + L('สภาพแวดล้อมเฉลี่ย', 'Farm Avg Climate') + '</span><span>🌡️</span></div>' +
+        '<div class="kpi-card clickable" onclick="window.__wrJumpKpi(\'summary_climate\')" title="' + L('คลิกดูกราฟอุณหภูมิและความชื้นรายโรงเรือน', 'Click to view climate comparison & 24h chart') + '">' +
+          '<div class="kpi-lbl"><span>' + L('สภาพแวดล้อมเฉลี่ย', 'Farm Avg Climate') + '</span><span>🌡️ ↗</span></div>' +
           '<div class="kpi-val tnum c-accent">' + sum.avgTemp.toFixed(1) + '°C</div>' +
           '<div class="kpi-sub">RH <b>' + sum.avgRh.toFixed(0) + '%</b> · ' + L('ลม', 'Wind') + ' <b>' + sum.avgWind.toFixed(2) + ' m/s</b></div>' +
         '</div>' +
 
-        '<div class="kpi-card">' +
-          '<div class="kpi-lbl"><span>' + L('กำลังไฟฟ้ารวมทั้งฟาร์ม', 'Total Farm Power') + '</span><span>⚡</span></div>' +
+        '<div class="kpi-card clickable" onclick="window.__wrJumpKpi(\'summary_power\')" title="' + L('คลิกดูรายละเอียดการใช้พลังงานไฟฟ้า', 'Click to view energy & fan efficiency') + '">' +
+          '<div class="kpi-lbl"><span>' + L('กำลังไฟฟ้ารวมทั้งฟาร์ม', 'Total Farm Power') + '</span><span>⚡ ↗</span></div>' +
           '<div class="kpi-val tnum">' + sum.totalPowerKw.toFixed(1) + ' <span style="font-size:15px">kW</span></div>' +
           '<div class="kpi-sub">' + L('วันนี้', 'Today') + ' <b>' + sum.totalKwhToday.toLocaleString() + ' kWh</b> · ' + L('พัดลม', 'Fans') + ' ' + sum.fansOnTotal + '/' + sum.fansInstalledTotal + '</div>' +
         '</div>' +
 
-        '<div class="kpi-card">' +
-          '<div class="kpi-lbl"><span>' + L('อาหารวันนี้ & ไซโลรวม', 'Daily Feed & Silos') + '</span><span>🌾</span></div>' +
+        '<div class="kpi-card clickable" onclick="window.__wrJumpKpi(\'summary_feed\')" title="' + L('คลิกดูแผนสั่งอาหารและระดับไซโลรายโรงเรือน', 'Click to view Feed & Silo Reorder Planner') + '">' +
+          '<div class="kpi-lbl"><span>' + L('อาหารวันนี้ & ไซโลรวม', 'Daily Feed & Silos') + '</span><span>🌾 ↗</span></div>' +
           '<div class="kpi-val tnum">' + sum.totalFeedTodayKg.toLocaleString() + ' <span style="font-size:15px">kg</span></div>' +
           '<div class="kpi-sub">' + L('คงเหลือ', 'Stock') + ' <b>' + sum.avgSiloPct + '%</b> (~' + sum.siloDaysCover + ' ' + L('วัน', 'd') + ')' +
             (sum.lowSiloBarns > 0 ? ' · <span class="c-warn">' + sum.lowSiloBarns + ' ' + L('หลังต่ำ', 'low') + '</span>' : '') +
@@ -3705,7 +4189,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
         '</div>' +
         '<div class="net-matrix-pills tnum">' +
           allBarns.map(function (b) {
-            return '<button type="button" class="nm-chip ' + (b.online ? '' : 'offline') + '" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')" title="' + esc(b.name + ' · ' + b.plcIp) + '">' +
+            return '<button type="button" class="nm-chip ' + (b.online ? '' : 'offline') + '" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')" title="' + esc(barnName(b) + ' · ' + b.plcIp) + '">' +
               '<span class="nm-dot"></span>' +
               '<span>' + esc(b.id) + '</span>' +
               '<span style="opacity:0.82;font-weight:700;">' + (b.online ? (b.latencyMs + 'ms') : 'OFF') + '</span>' +
@@ -3762,7 +4246,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
             return '<div class="barn-card status-' + b.status + '" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')">' +
               '<div class="bc-head">' +
                 '<div>' +
-                  '<div class="bc-title">' + esc(b.name) + ' <span class="bc-zone">' + esc(b.zone) + '</span></div>' +
+                  '<div class="bc-title">' + esc(barnName(b)) + ' <span class="bc-zone">' + esc(b.zone) + '</span></div>' +
                   '<div class="bc-meta tnum">' + esc(b.batchNo) + ' · ' + L('อายุ', 'Age', 'Tuổi', '日齡') + ' ' + b.ageDays + L(' วัน', 'd', 'n', '天') + ' · ' + b.pigCount + ' ' + L('ตัว', 'hd', 'con', '頭') + ' · ' + esc(stageName(stage)) + '</div>' +
                 '</div>' +
                 '<span class="status-pill-tag st-' + b.status + '">' + stLbl + '</span>' +
@@ -3834,7 +4318,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
           '</tr></thead><tbody>' +
           barns.map(function (b) {
             return '<tr class="clickable tnum" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')">' +
-              '<td><b>' + esc(b.name) + '</b> <span style="color:var(--text-mute);font-size:12px">(' + esc(b.id) + ')</span></td>' +
+              '<td><b>' + esc(barnName(b)) + '</b> <span style="color:var(--text-mute);font-size:12px">(' + esc(b.id) + ')</span></td>' +
               '<td>' + esc(b.zone) + '</td>' +
               '<td><span class="status-pill-tag ' + (b.online ? 'st-normal' : 'st-critical') + '">' + (b.online ? ('ONLINE ' + b.latencyMs + 'ms') : 'OFFLINE') + '</span> <span style="font-size:11.5px;color:var(--text-mute);font-family:Consolas,monospace;">' + esc(b.plcIp) + '</span></td>' +
               '<td><span class="status-pill-tag st-' + b.status + '">' + tr('st_' + b.status) + '</span></td>' +
@@ -3897,7 +4381,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
     var dmSub = document.getElementById('dmSub');
     var dmBody = document.getElementById('dmBody');
 
-    if (dmTitle) dmTitle.textContent = b.name + ' (' + b.id + ') · ' + b.zone;
+    if (dmTitle) dmTitle.textContent = barnName(b) + ' (' + b.id + ') · ' + b.zone;
     if (dmStatus) {
       dmStatus.className = 'status-pill-tag st-' + b.status;
       dmStatus.textContent = tr('st_' + b.status);
@@ -4019,7 +4503,58 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
               }).join('') +
               '</tbody></table>' +
           '</div>' +
-        '</div>';
+        '</div>' +
+        (function () {
+          var fd = b.feedDrive || { augerCurA: 2.90, augerMa: 8.64, chainBaseA: 2.90, chainCurA: 2.90, chainMa: 8.64, chainDiffPct: 0, sensorFault: false };
+          var thCfg = E.getConfig().thresholds || {};
+          var fWarn = Number(thCfg.feedWarnPct) || 15;
+          var fCrit = Number(thCfg.feedCritPct) || 20;
+          var isFault = !!(fd.sensorFault || (typeof fd.chainMa === 'number' && fd.chainMa < 3.60));
+          var stPill = isFault
+            ? '<span class="status-pill-tag st-critical">Sensor Fault (&lt;3.6mA)</span>'
+            : (fd.chainDiffPct >= fCrit
+              ? '<span class="status-pill-tag st-critical">CRITICAL (+' + fd.chainDiffPct.toFixed(1) + '%)</span>'
+              : (fd.chainDiffPct >= fWarn
+                ? '<span class="status-pill-tag st-warning">WARNING (+' + fd.chainDiffPct.toFixed(1) + '%)</span>'
+                : '<span class="status-pill-tag st-normal">OK</span>'));
+          var aMa = typeof fd.augerMa === 'number' ? fd.augerMa.toFixed(2) : (4 + (fd.augerCurA / 10) * 16).toFixed(2);
+          var cMa = typeof fd.chainMa === 'number' ? fd.chainMa.toFixed(2) : (4 + (fd.chainCurA / 10) * 16).toFixed(2);
+          return '<div class="panel" style="margin-top:12px;">' +
+            '<div class="panel-head">' +
+              '<div class="panel-title">' + L('กระแสมอเตอร์ชุดป้อนอาหาร (Feed Motor Current — Auger / Chain)', 'Feed Motor Current (Auger / Chain)', 'Dòng mô tơ cám (Vít / Xích)', '餵料馬達電流 (螺旋／鏈條)') +
+                ' <span class="fm-badge all_ec" style="margin-left:6px;font-size:11px;">Dwyer CCT40-100 (0–10A | 4–20mA)</span>' +
+              '</div>' +
+              stPill +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:4px 0 6px;" class="tnum">' +
+              '<div class="kpi-card" style="padding:10px;"><div class="kpi-lbl">Auger Motor (DOL)</div><div class="kpi-val" style="font-size:20px;">' + fd.augerCurA.toFixed(2) + ' A</div><div class="kpi-sub">' + aMa + ' mA · Base ' + (fd.augerBaseA || 2.90).toFixed(2) + ' A</div></div>' +
+              '<div class="kpi-card" style="padding:10px;"><div class="kpi-lbl">Chain Feeder (DOL)</div><div class="kpi-val ' + (isFault || fd.chainDiffPct >= fCrit ? 'c-crit' : (fd.chainDiffPct >= fWarn ? 'c-warn' : 'c-ok')) + '" style="font-size:20px;">' + fd.chainCurA.toFixed(2) + ' A</div><div class="kpi-sub">' + cMa + ' mA · ' + (fd.chainDiffPct >= 0 ? '+' : '') + fd.chainDiffPct.toFixed(1) + '% vs ' + (fd.chainBaseA || 2.90).toFixed(2) + ' A</div></div>' +
+              '<div class="kpi-card" style="padding:10px;"><div class="kpi-lbl">PLC Scaling &amp; Wire Break</div><div style="font-size:12px;color:var(--text-dim);margin-top:4px;line-height:1.45;">4.00 mA = 0.00 A · 20.00 mA = 10.00 A<br>Wire Break &lt; 3.60 mA · Warn +' + fWarn + '% / Crit +' + fCrit + '%</div></div>' +
+            '</div>' +
+          '</div>';
+        })() +
+        (function () {
+          var wm = b.waterMeter || { dailyL: b.waterTodayL || 0, flowLpm: 9.5, pulsesToday: b.waterTodayL || 0, lPerPulse: 1.0, ratioLkg: b.waterFeedRatio || 2.5, status: 'normal' };
+          var wmPill = wm.status === 'critical'
+            ? '<span class="status-pill-tag st-critical">CRITICAL</span>'
+            : (wm.status === 'warning'
+              ? '<span class="status-pill-tag st-warning">WARNING</span>'
+              : '<span class="status-pill-tag st-normal">OK</span>');
+          var wmCol = wm.status === 'critical' ? 'c-crit' : (wm.status === 'warning' ? 'c-warn' : 'c-ok');
+          return '<div class="panel" style="margin-top:12px;">' +
+            '<div class="panel-head">' +
+              '<div class="panel-title">' + L('อุปกรณ์วัดปริมาณน้ำ (Water Flow Meter — WF / WD)', 'Water Flow Meter (WF / WD)', 'Đồng hồ đo lưu lượng nước (WF / WD)', '水流量計 (WF / WD)') +
+                ' <span class="fm-badge all_ec" style="margin-left:6px;font-size:11px;">Pulse Water Meter DN25 (1 L/Pulse · 24VDC DI)</span>' +
+              '</div>' +
+              wmPill +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:4px 0 6px;" class="tnum">' +
+              '<div class="kpi-card" style="padding:10px;"><div class="kpi-lbl">Daily Water (WD)</div><div class="kpi-val" style="font-size:20px;">' + (wm.dailyL || 0).toLocaleString() + ' L</div><div class="kpi-sub">' + (wm.pulsesToday || 0).toLocaleString() + ' pulses · ' + (wm.lPerPulse || 1.0).toFixed(1) + ' L/Pulse</div></div>' +
+              '<div class="kpi-card" style="padding:10px;"><div class="kpi-lbl">Live Flow (WF) &amp; Ratio</div><div class="kpi-val ' + wmCol + '" style="font-size:20px;">' + (wm.flowLpm || 0).toFixed(1) + ' L/min</div><div class="kpi-sub">Water:Feed ' + (wm.ratioLkg || 2.5).toFixed(2) + ' L/kg (Norm 2.0–3.0)</div></div>' +
+              '<div class="kpi-card" style="padding:10px;"><div class="kpi-lbl">Sensor Spec (IP68)</div><div style="font-size:12px;color:var(--text-dim);margin-top:4px;line-height:1.45;">DN25 (1&quot;) · 0.05–7.0 m³/h (0.8–115 L/min)<br>Reed Switch / Hall · Dry-Contact 24VDC DI</div></div>' +
+            '</div>' +
+          '</div>';
+        })();
     }
 
     renderBarnDetailChart(b);
@@ -4078,7 +4613,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
       var curB = ui.alarmBarn;
       var html = '<option value="all">' + L('ทุกโรงเรือน', 'All Barns') + '</option>';
       E.getBarns().forEach(function (b) {
-        html += '<option value="' + esc(b.id) + '"' + (curB === b.id ? ' selected' : '') + '>' + esc(b.name) + ' (' + esc(b.id) + ')</option>';
+        html += '<option value="' + esc(b.id) + '"' + (curB === b.id ? ' selected' : '') + '>' + esc(barnName(b)) + ' (' + esc(b.id) + ')</option>';
       });
       barnSel.innerHTML = html;
     }
@@ -4135,7 +4670,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
         return '<tr class="tnum">' +
           '<td><div>' + fmtDateTime(a.createdAt) + '</div><div style="font-size:11px;color:var(--text-mute)">' + fmtDuration(a.createdAt) + '</div></td>' +
           '<td><span class="status-pill-tag st-' + a.severity + '">' + a.severity.toUpperCase() + '</span></td>' +
-          '<td><a href="javascript:void(0)" onclick="window.__wrOpenBarn(\'' + esc(a.barnId) + '\')" style="color:var(--accent-bright);font-weight:800;text-decoration:none;">' + esc(a.barnName) + '</a><div style="font-size:11px;color:var(--text-mute)">' + esc(a.zone) + '</div></td>' +
+          '<td><a href="javascript:void(0)" onclick="window.__wrOpenBarn(\'' + esc(a.barnId) + '\')" style="color:var(--accent-bright);font-weight:800;text-decoration:none;">' + esc(barnName({ name: a.barnName })) + '</a><div style="font-size:11px;color:var(--text-mute)">' + esc(a.zone) + '</div></td>' +
           '<td><b>' + esc(alarmTitle(a)) + '</b>' + (a.ackNote ? '<div style="font-size:11.5px;color:var(--accent-bright);margin-top:2px;">📝 ' + esc(a.ackNote) + '</div>' : '') + '</td>' +
           '<td><b>' + esc(a.valueStr) + '</b></td>' +
           '<td style="color:var(--text-dim)">' + esc(a.limitStr) + '</td>' +
@@ -4160,7 +4695,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
       var curSel = ui.sumBarnId || 'all';
       var optHtml = '<option value="all">' + L('ทุกโรงเรือน (ภาพรวมทั้งฟาร์ม)', 'All Barns (Farm Overview)', 'Tất cả chuồng (Toàn trại)', '全部豬舍 (全場總覽)') + '</option>';
       allBarns.forEach(function (b) {
-        optHtml += '<option value="' + esc(b.id) + '"' + (curSel === b.id ? ' selected' : '') + '>' + esc(b.name) + ' (' + esc(b.id) + ' · ' + esc(b.plcIp) + ')</option>';
+        optHtml += '<option value="' + esc(b.id) + '"' + (curSel === b.id ? ' selected' : '') + '>' + esc(barnName(b)) + ' (' + esc(b.id) + ' · ' + esc(b.plcIp) + ')</option>';
       });
       selSum.innerHTML = optHtml;
     }
@@ -4241,7 +4776,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
     if (hdr) {
       hdr.textContent = (ui.sumBarnId && ui.sumBarnId !== 'all' && barns[0])
         ? (barns[0].name + ' (' + barns[0].id + ' · ' + barns[0].plcIp + ') — ' + L('รายงานสรุปเฉพาะอาคาร', 'Building Summary Report', 'Báo cáo riêng chuồng', '單棟豬舍摘要報告'))
-        : (cfg.farmName + ' — ' + L('สรุปผลภาพรวมทั้งฟาร์ม', 'Executive Farm Overview Summary', 'Báo cáo tổng hợp toàn trại', '全場營運總覽摘要'));
+        : (farmNameLocalized(cfg.farmName) + ' — ' + L('สรุปผลภาพรวมทั้งฟาร์ม', 'Executive Farm Overview Summary', 'Báo cáo tổng hợp toàn trại', '全場營運總覽摘要'));
     }
 
     var fpTitle = document.getElementById('feedPlannerTitle');
@@ -4391,7 +4926,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
               ? '<span class="status-pill-tag st-warning">🟡 ' + L('เตรียมสั่ง', 'Order Soon') + '</span>'
               : '<span class="status-pill-tag st-normal">🟢 ' + L('เพียงพอ', 'OK') + '</span>');
           return '<tr class="clickable tnum" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')">' +
-            '<td><b>' + esc(b.name) + '</b> <span style="color:var(--text-mute);font-size:11.5px;">(' + b.pigCount + ' ' + L('ตัว', 'hd') + ')</span></td>' +
+            '<td><b>' + esc(barnName(b)) + '</b> <span style="color:var(--text-mute);font-size:11.5px;">(' + b.pigCount + ' ' + L('ตัว', 'hd') + ')</span></td>' +
             '<td>' + esc(stageName(stg)) + ' <span style="color:var(--text-mute);font-size:11.5px;">(' + b.ageDays + 'd)</span></td>' +
             '<td class="num"><b>' + b.feedTodayKg.toLocaleString() + '</b></td>' +
             '<td class="num">' + b.siloRemainKg.toLocaleString() + ' kg <span style="color:var(--text-mute);">(' + b.siloPct.toFixed(0) + '%)</span></td>' +
@@ -4429,7 +4964,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
           : list.map(function (b) {
               var mDays = typeof b.estMarketDays === 'number' ? b.estMarketDays : Math.max(0, Math.round((105 - b.avgWeightKg) / Math.max(0.4, b.adgKg)));
               return '<div class="hv-item tnum" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')">' +
-                '<span><b>' + esc(b.name) + '</b> (' + b.pigCount + ' ' + L('ตัว', 'hd') + ')</span>' +
+                '<span><b>' + esc(barnName(b)) + '</b> (' + b.pigCount + ' ' + L('ตัว', 'hd') + ')</span>' +
                 '<span>' + b.avgWeightKg.toFixed(1) + ' kg · <b class="c-accent">' + mDays + L(' วัน', 'd') + '</b></span>' +
               '</div>';
             }).join('');
@@ -4457,7 +4992,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
         var diff = b.tempIn - b.targetTemp;
         var col = Math.abs(diff) >= th.tempHighDiff + 1.5 ? 'var(--crit)' : (Math.abs(diff) >= th.tempHighDiff ? 'var(--warn)' : '#38bdf8');
         return '<div class="bar-row tnum">' +
-          '<span style="cursor:pointer;" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')">' + esc(b.name) + '</span>' +
+          '<span style="cursor:pointer;" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')">' + esc(barnName(b)) + '</span>' +
           '<div class="bar-track" title="' + b.tempIn.toFixed(1) + '°C (Target ' + b.targetTemp.toFixed(1) + '°C)">' +
             '<div class="bar-fill" style="width:' + pct + '%;background:' + col + ';"></div>' +
             '<div class="bar-target-mark" style="left:' + tgtPct + '%;" title="Target ' + b.targetTemp.toFixed(1) + '°C"></div>' +
@@ -4473,7 +5008,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
       siloChart.innerHTML = barns.map(function (b) {
         var col = b.siloPct <= th.siloCritPct ? 'var(--crit)' : (b.siloPct <= th.siloWarnPct ? 'var(--warn)' : 'var(--ok)');
         return '<div class="bar-row tnum" style="grid-template-columns:90px 1fr 110px;">' +
-          '<span style="cursor:pointer;" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')">' + esc(b.name) + '</span>' +
+          '<span style="cursor:pointer;" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')">' + esc(barnName(b)) + '</span>' +
           '<div class="bar-track">' +
             '<div class="bar-fill" style="width:' + Math.min(100, b.siloPct) + '%;background:' + col + ';"></div>' +
           '</div>' +
@@ -4490,7 +5025,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
         var pct = Math.max(4, Math.min(100, (b.powerKw / maxKw) * 100));
         var col = b.fanMode === 'all_ec' ? '#38bdf8' : (b.fanMode === 'all_ac' ? '#22c55e' : '#a855f7');
         return '<div class="bar-row tnum" style="grid-template-columns:90px 1fr 112px;">' +
-          '<span style="cursor:pointer;" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')">' + esc(b.name) + '</span>' +
+          '<span style="cursor:pointer;" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')">' + esc(barnName(b)) + '</span>' +
           '<div class="bar-track">' +
             '<div class="bar-fill" style="width:' + pct + '%;background:' + col + ';"></div>' +
           '</div>' +
@@ -4537,7 +5072,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
 
       var tbody = '<tbody>' + sorted.map(function (b) {
         return '<tr class="clickable tnum" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')">' +
-          '<td><b>' + esc(b.name) + '</b> <span style="color:var(--text-mute);font-size:11.5px">' + esc(b.batchNo) + '</span></td>' +
+          '<td><b>' + esc(barnName(b)) + '</b> <span style="color:var(--text-mute);font-size:11.5px">' + esc(b.batchNo) + '</span></td>' +
           '<td>' + esc(b.zone) + '</td>' +
           '<td class="num">' + b.ageDays + '</td>' +
           '<td class="num">' + b.pigCount + '</td>' +
@@ -4610,6 +5145,12 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
     document.getElementById('setSiloWarn').value = th.siloWarnPct;
     document.getElementById('setSiloCrit').value = th.siloCritPct;
     document.getElementById('setOfflineSec').value = th.offlineSec;
+    if (document.getElementById('setFeedBaseA'))   document.getElementById('setFeedBaseA').value   = th.feedBaseA != null ? th.feedBaseA : 2.90;
+    if (document.getElementById('setFeedWarnPct')) document.getElementById('setFeedWarnPct').value = th.feedWarnPct != null ? th.feedWarnPct : 15;
+    if (document.getElementById('setFeedCritPct')) document.getElementById('setFeedCritPct').value = th.feedCritPct != null ? th.feedCritPct : 20;
+    if (document.getElementById('setWaterLPulse'))   document.getElementById('setWaterLPulse').value   = th.waterLPulse != null ? th.waterLPulse : 1.0;
+    if (document.getElementById('setWaterRatioLow')) document.getElementById('setWaterRatioLow').value = th.waterRatioLow != null ? th.waterRatioLow : 1.8;
+    if (document.getElementById('setWaterRatioHigh')) document.getElementById('setWaterRatioHigh').value = th.waterRatioHigh != null ? th.waterRatioHigh : 3.5;
 
     document.getElementById('setFarmName').value    = cfg.farmName;
     document.getElementById('setTheme').value       = dp.theme;
@@ -4644,7 +5185,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
       barns.map(function (b) {
         return '<tr class="tnum">' +
           '<td><b>' + esc(b.id) + '</b></td>' +
-          '<td>' + esc(b.name) + '</td>' +
+          '<td>' + esc(barnName(b)) + '</td>' +
           '<td>' + esc(b.zone) + '</td>' +
           '<td>' + esc(b.batchNo) + '</td>' +
           '<td class="num">' + b.ageDays + '</td>' +
@@ -4746,7 +5287,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
     document.getElementById('ackNoteInput').value = '';
     document.getElementById('ackAlarmPreview').innerHTML =
       '<span class="status-pill-tag st-' + a.severity + '" style="margin-right:6px;">' + a.severity.toUpperCase() + '</span>' +
-      '<b>' + esc(a.barnName) + '</b> — ' + esc(alarmTitle(a)) +
+      '<b>' + esc(barnName({ name: a.barnName })) + '</b> — ' + esc(alarmTitle(a)) +
       '<div style="color:var(--text-dim);margin-top:4px;">' + L('ค่าปัจจุบัน: ', 'Current: ', 'Hiện tại: ', '目前數值: ') + esc(a.valueStr) + ' (' + L('เกณฑ์: ', 'Limit: ', 'Ngưỡng: ', '門檻: ') + esc(a.limitStr) + ')</div>';
     document.getElementById('ackModal').classList.add('open');
   }
@@ -4866,7 +5407,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
           barns.map(function (b) {
             return '<tr>' +
               '<td><b>' + esc(b.id) + '</b></td>' +
-              '<td>' + esc(b.name) + '</td>' +
+              '<td>' + esc(barnName(b)) + '</td>' +
               '<td>' + esc(b.zone) + '</td>' +
               '<td style="font-family:Consolas,monospace;">' + esc(b.plcIp) + '</td>' +
               '<td><span class="status-pill-tag ' + (b.online ? 'st-normal' : 'st-critical') + '">' + (b.online ? 'ONLINE' : 'OFFLINE') + '</span></td>' +
@@ -5007,7 +5548,8 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
       '<th>' + L('โรงเรือน', 'Barn', 'Chuồng', '豬舍') + '</th>' +
       '<th>' + L('สถานะซ่อมบำรุง', 'Maint Status', 'Trạng thái', '維護狀態') + '</th>' +
       '<th>' + L('พัดลม & ไดรเวอร์', 'Fans & Drive', 'Quạt & Biến tần', '風扇與驅動') + '</th>' +
-      '<th>' + L('Auger / Chain Feeder (A)', 'Auger / Chain (A)', 'Vít / Xích cám (A)', '餵料機電流 (A)') + '</th>' +
+      '<th>' + L('Auger / Chain Feeder (Dwyer CCT40-100 · 0–10A | 4–20mA)', 'Auger / Chain (Dwyer CCT40-100 · 0–10A | 4–20mA)', 'Vít / Xích cám (Dwyer CCT40-100 · 0–10A | 4–20mA)', '餵料機電流 (Dwyer CCT40-100 · 0–10A | 4–20mA)') + '</th>' +
+      '<th>' + L('มิเตอร์น้ำ (Pulse DN25 · 1 L/Pulse)', 'Water Meter (Pulse DN25 · 1 L/Pulse)', 'Đồng hồ nước (DN25 · 1 L/Pulse)', '水流量計 (DN25 · 1 L/Pulse)') + '</th>' +
       '<th class="num">' + L('เป่าฝุ่นพัดลม', 'Fan Clean', 'Vệ sinh quạt', '風扇除塵') + '</th>' +
       '<th class="num">' + L('สายพาน/ลูกปืน', 'Belt/Bearing', 'Dây/Bạc đạn', '皮帶/軸承') + '</th>' +
       '<th class="num">' + L('ล้าง Pad', 'Pad Flush', 'Rửa dàn mát', '水簾清洗') + '</th>' +
@@ -5021,15 +5563,28 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
         : (ev.severity === 'warning' ? L('🟡 เฝ้าระวัง', '🟡 Warning', '🟡 Theo dõi', '🟡 警戒')
         : L('🟢 ปกติ', '🟢 OK', '🟢 Tốt', '🟢 正常'));
       var fanTxt = b.fansOn + '/' + b.fansTotal + ' · Max ' + ev.maxDriveT.toFixed(0) + '°C' + (ev.stallFans > 0 ? (' · <b class="c-crit">STALL ' + ev.stallFans + '</b>') : '');
-      var fdCls = (fd.chainDiffPct >= 35 || fd.noFlowFault || fd.underCurrentFault) ? 'c-crit' : (fd.chainDiffPct >= 15 ? 'c-warn' : 'c-ok');
+      var thM = E.getConfig().thresholds || {};
+      var fWarnM = Number(thM.feedWarnPct) || 15;
+      var fCritM = Number(thM.feedCritPct) || 20;
+      var isCtFault = !!(fd.sensorFault || (typeof fd.chainMa === 'number' && fd.chainMa < 3.60));
+      var fdCls = (isCtFault || fd.chainDiffPct >= fCritM || fd.noFlowFault || fd.underCurrentFault) ? 'c-crit' : (fd.chainDiffPct >= fWarnM ? 'c-warn' : 'c-ok');
       var diffSign = fd.chainDiffPct >= 0 ? '+' : '';
-      var fdTxt = 'Auger ' + fd.augerCurA.toFixed(2) + 'A · Chain <b class="' + fdCls + '">' + fd.chainCurA.toFixed(2) + 'A (' + diffSign + fd.chainDiffPct.toFixed(1) + '%)</b>';
+      var aMaTxt = (typeof fd.augerMa === 'number' ? fd.augerMa : (4 + (fd.augerCurA / 10) * 16)).toFixed(2);
+      var cMaTxt = (typeof fd.chainMa === 'number' ? fd.chainMa : (4 + (fd.chainCurA / 10) * 16)).toFixed(2);
+      var fdTxt = isCtFault
+        ? '<span class="status-pill-tag st-critical">Sensor Fault (&lt;3.6mA)</span> <span style="font-size:11px;color:var(--text-mute);">' + cMaTxt + ' mA</span>'
+        : ('Auger ' + fd.augerCurA.toFixed(2) + 'A (' + aMaTxt + 'mA) · Chain <b class="' + fdCls + '">' + fd.chainCurA.toFixed(2) + 'A / ' + cMaTxt + 'mA (' + diffSign + fd.chainDiffPct.toFixed(1) + '%)</b>');
+
+      var wm = b.waterMeter || { dailyL: b.waterTodayL || 0, flowLpm: 9.5, ratioLkg: b.waterFeedRatio || 2.5, status: 'normal' };
+      var wmCls = wm.status === 'critical' ? 'c-crit' : (wm.status === 'warning' ? 'c-warn' : 'c-ok');
+      var wmTxt = '<b class="' + wmCls + '">' + (wm.dailyL || 0).toLocaleString() + ' L</b> · ' + (wm.flowLpm || 0).toFixed(1) + ' L/m <span style="color:var(--text-mute);font-size:11px;">(' + (wm.ratioLkg || 2.5).toFixed(2) + ' L/kg)</span>';
 
       html += '<tr class="tnum" style="cursor:pointer" onclick="window.__wrOpenBarn(\'' + esc(b.id) + '\')">' +
-        '<td><b>' + esc(b.name) + '</b><div style="font-size:11px;color:var(--text-mute);">' + esc(b.zone) + ' · ' + esc(b.batchNo) + '</div></td>' +
+        '<td><b>' + esc(barnName(b)) + '</b><div style="font-size:11px;color:var(--text-mute);">' + esc(b.zone) + ' · ' + esc(b.batchNo) + '</div></td>' +
         '<td><span class="status-pill-tag ' + stCls + '">' + stLbl + '</span></td>' +
         '<td>' + fanTxt + '</td>' +
         '<td>' + fdTxt + '</td>' +
+        '<td>' + wmTxt + '</td>' +
         '<td class="num ' + (m.fanCleanHrs >= m.fanCleanMax * 0.9 ? 'c-warn' : '') + '">' + m.fanCleanHrs + '/' + m.fanCleanMax + 'h</td>' +
         '<td class="num ' + (m.beltBearingDays >= m.beltBearingMax * 0.85 ? 'c-warn' : '') + '">' + m.beltBearingDays + '/' + m.beltBearingMax + 'd</td>' +
         '<td class="num ' + (m.padFlushDays >= m.padFlushMax * 0.85 ? 'c-warn' : '') + '">' + m.padFlushDays + '/' + m.padFlushMax + 'd</td>' +
@@ -5077,6 +5632,24 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
     }
   };
   window.__wrJumpAlarms = function () { switchView('alarms'); };
+  window.__wrJumpKpi = function (target) {
+    if (target === 'network') { openNetworkModal(); return; }
+    if (target === 'maintenance') { switchView('maintenance'); return; }
+    switchView('summary');
+    var map = {
+      summary_pigs: 'sumHarvestPipeline',
+      summary_climate: 'chartTempCompare',
+      summary_power: 'sumModeCompare',
+      summary_feed: 'sumFeedPlannerPanel'
+    };
+    var id = map[target];
+    if (id) {
+      setTimeout(function () {
+        var el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  };
   window.__wrOpenAck = openAckModal;
   window.__wrResolveAlarm = function (id) {
     E.resolveAlarm(id);
@@ -5111,7 +5684,7 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
       });
     });
 
-    // Top tools: 4-language flags + Network Status Modal
+    // Top tools: 4-language flags + Asian language dropdown + Network Status Modal
     document.querySelectorAll('#langFlags .flag-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var lang = btn.getAttribute('data-lang');
@@ -5121,6 +5694,33 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
         }
       });
     });
+    var langMoreWrap = document.getElementById('langMoreWrap');
+    var btnLangMore = document.getElementById('btnLangMore');
+    var langPopover = document.getElementById('langPopover');
+    if (langPopover) {
+      langPopover.innerHTML = '<div class="lang-pop-hdr">Asia Languages</div>' + EXTRA_LANGS.map(function (item) {
+        return '<button type="button" class="lang-pop-item" data-lang="' + item.code + '">' +
+          item.svg +
+          '<span class="lang-pop-names"><span class="lang-pop-native">' + item.native + '</span><span class="lang-pop-en">' + item.en + '</span></span>' +
+          '<span class="lang-pop-code">' + item.short + '</span>' +
+        '</button>';
+      }).join('');
+      langPopover.addEventListener('click', function (e) {
+        var it = e.target.closest('.lang-pop-item');
+        if (!it) return;
+        if (langMoreWrap) langMoreWrap.classList.remove('open');
+        ui.lang = it.getAttribute('data-lang');
+        applyLanguage();
+      });
+    }
+    if (btnLangMore && langMoreWrap) {
+      btnLangMore.addEventListener('click', function (e) {
+        e.stopPropagation();
+        langMoreWrap.classList.toggle('open');
+      });
+      document.addEventListener('click', function () { langMoreWrap.classList.remove('open'); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') langMoreWrap.classList.remove('open'); });
+    }
     document.getElementById('btnNetStatus').addEventListener('click', openNetworkModal);
     document.getElementById('btnCloseNetModal').addEventListener('click', closeNetworkModal);
     document.getElementById('btnNetPingNow').addEventListener('click', function () {
@@ -5300,7 +5900,13 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
         mortalityWarnPct: Math.max(0.5, Number(document.getElementById('setMortality').value) || 3.0),
         siloWarnPct:  Math.max(5, Number(document.getElementById('setSiloWarn').value) || 20),
         siloCritPct:  Math.max(2, Number(document.getElementById('setSiloCrit').value) || 10),
-        offlineSec:   Math.max(10, Number(document.getElementById('setOfflineSec').value) || 30)
+        offlineSec:   Math.max(10, Number(document.getElementById('setOfflineSec').value) || 30),
+        feedBaseA:    Math.max(0.5, Number(document.getElementById('setFeedBaseA') && document.getElementById('setFeedBaseA').value) || 2.90),
+        feedWarnPct:  Math.max(5, Number(document.getElementById('setFeedWarnPct') && document.getElementById('setFeedWarnPct').value) || 15),
+        feedCritPct:  Math.max(10, Number(document.getElementById('setFeedCritPct') && document.getElementById('setFeedCritPct').value) || 20),
+        waterLPulse:  Math.max(0.1, Number(document.getElementById('setWaterLPulse') && document.getElementById('setWaterLPulse').value) || 1.0),
+        waterRatioLow: Math.max(0.5, Number(document.getElementById('setWaterRatioLow') && document.getElementById('setWaterRatioLow').value) || 1.8),
+        waterRatioHigh: Math.max(2.0, Number(document.getElementById('setWaterRatioHigh') && document.getElementById('setWaterRatioHigh').value) || 3.5)
       });
       toast(L('บันทึกเกณฑ์ Alarm และประเมินใหม่เรียบร้อย', 'Thresholds saved & re-evaluated'));
     });
@@ -5395,7 +6001,8 @@ var uPlot=function(){"use strict";const e="u-off",l="u-label",t="width",n="heigh
     backBtn.href = /\/warroom\//i.test(window.location.pathname) ? '../index.html' : 'index.html';
     backBtn.className = 'tool-btn';
     backBtn.style.textDecoration = 'none';
-    backBtn.textContent = '← ' + L('เมนูหลัก', 'Menu', 'Menu', '主選單');
+    backBtn.setAttribute('data-t', 'nav.back');
+    backBtn.textContent = tr('nav.back');
     tools.insertBefore(backBtn, tools.firstChild);
   })();
 
