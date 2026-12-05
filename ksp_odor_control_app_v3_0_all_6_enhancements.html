@@ -1,0 +1,3041 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KSP Odor Control App v3.0</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js & Plugins via UNPKG -->
+    <script src="https://unpkg.com/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <script src="https://unpkg.com/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://unpkg.com/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.umd.min.js"></script>
+
+    <!-- Leaflet Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            background-color: #0F172A;
+            color: #E2E8F0;
+        }
+        .card {
+            background-color: #1E293B;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
+            border: 1px solid #334155;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+        .card:hover {
+            border-color: #475569;
+        }
+        #map {
+            height: 500px;
+            width: 100%;
+            border-radius: 0.5rem;
+        }
+
+        /* Map Styles */
+        .map-placeholder {
+            background-color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94A3B8;
+        }
+        .odor-tooltip {
+            background-color: rgba(30, 41, 59, 0.92) !important;
+            border: 1px solid #475569 !important;
+            color: #E2E8F0 !important;
+            font-family: 'Sarabun', 'Inter', sans-serif !important;
+            font-weight: 700 !important;
+            padding: 4px 8px !important;
+            border-radius: 4px !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2) !important;
+        }
+        .odor-tooltip-normal { border-left: 4px solid #4ADE80 !important; }
+        .odor-tooltip-warning { border-left: 4px solid #FACC15 !important; }
+        .odor-tooltip-critical { border-left: 4px solid #F87171 !important; }
+        .odor-tooltip-sensitive { border-left: 4px solid #38BDF8 !important; }
+
+        .avg-odor-label {
+            background-color: rgba(15, 23, 42, 0.92) !important;
+            border: 1px solid #475569;
+            color: #E2E8F0;
+            padding: 8px 12px !important;
+            border-radius: 8px !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        /* Status Colors */
+        .bg-status-critical { background-color: #EF4444; }
+        .bg-status-warning { background-color: #F59E0B; }
+        .bg-status-normal { background-color: #22C55E; }
+
+        /* Gauge Styles */
+        .gauge-container { position: relative; width: 200px; height: 100px; overflow: hidden; }
+        .gauge-semi-circle {
+            position: absolute; width: 200px; height: 200px; border-radius: 50%;
+            background: conic-gradient(#22C55E 0% 40%, #F59E0B 40% 70%, #EF4444 70% 100%);
+            transform: rotate(180deg); top: 0;
+        }
+        .gauge-mask {
+            position: absolute; width: 160px; height: 160px; background: #1E293B;
+            border-radius: 50%; top: 20px; left: 20px; z-index: 2;
+        }
+        .gauge-needle {
+            position: absolute; width: 2px; height: 90px; background: #E2E8F0;
+            bottom: 10px; left: 50%; transform-origin: bottom center;
+            transition: transform 0.5s ease-in-out; z-index: 3;
+        }
+        .gauge-center-dot {
+            position: absolute; width: 10px; height: 10px; background: #E2E8F0;
+            border-radius: 50%; bottom: 5px; left: 50%; transform: translateX(-50%); z-index: 4;
+        }
+        .gauge-value {
+            position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
+            z-index: 5; font-size: 1.5rem; font-weight: 700;
+        }
+
+        /* Language Toggle */
+        .lang-btn { cursor: pointer; transition: color 0.2s ease; font-size: 0.875rem; }
+        .lang-btn.active { color: #E2E8F0; font-weight: 700; }
+        .lang-btn.inactive { color: #64748B; font-weight: 400; }
+        .lang-btn.inactive:hover { color: #94A3B8; }
+
+        /* Remove Button */
+        .remove-btn {
+            position: absolute; top: 0.75rem; right: 0.75rem; color: #64748B;
+            cursor: pointer; transition: all 0.2s ease; padding: 0.25rem;
+            border-radius: 9999px; z-index: 10;
+        }
+        .remove-btn:hover { color: #F87171; background-color: #334155; }
+
+        /* Toast Notifications */
+        #toast-container {
+            position: fixed; bottom: 1.5rem; right: 1.5rem;
+            display: flex; flex-direction: column; gap: 0.75rem; z-index: 9999;
+        }
+        .toast {
+            display: flex; align-items: center; width: 360px; max-width: 90vw;
+            padding: 1rem; border-radius: 0.5rem; background-color: #1E293B;
+            border: 1px solid #475569; box-shadow: 0 10px 20px -3px rgba(0, 0, 0, 0.35);
+            transform: translateX(120%); transition: all 0.45s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.hide { transform: translateX(120%); }
+        .toast-icon { flex-shrink: 0; width: 1.5rem; height: 1.5rem; margin-right: 0.75rem; }
+        .toast-icon.critical { color: #F87171; }
+        .toast-icon.warning { color: #FACC15; }
+        .toast-icon.online { color: #4ADE80; }
+        .toast-icon.offline { color: #94A3B8; }
+        .toast-content h4 { font-weight: 700; color: #E2E8F0; }
+        .toast-content p { font-size: 0.875rem; color: #94A3B8; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background-color: rgba(0, 0, 0, 0.75); z-index: 10000;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+            padding: 1rem;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background-color: #1E293B; border: 1px solid #475569; border-radius: 0.75rem;
+            padding: 1.5rem; width: 100%; max-height: 90vh; overflow-y: auto;
+            transform: scale(0.95); transition: transform 0.25s ease;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.35);
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .ai-bbox {
+            position: absolute; border: 2px solid #4ade80;
+            background: rgba(74, 222, 128, 0.12); border-radius: 4px;
+            top: 40%; left: 30%; width: 60px; height: 60px;
+            animation: float 4s infinite ease-in-out;
+        }
+        @keyframes float { 0% { transform: translate(0, 0); } 50% { transform: translate(5px, -5px); } 100% { transform: translate(0, 0); } }
+    
+        /* ===== Smart Pig War Room Unified Theme (Light Default + Dark Toggle) ===== */
+        :root, body[data-theme="light"] {
+            --wr-bg-0: #eef2f6; --wr-bg-1: #f8fafc; --wr-bg-2: #ffffff; --wr-bg-3: #f1f5f9;
+            --wr-border: #d8e1ec; --wr-border-strong: #93c5fd;
+            --wr-text: #0f172a; --wr-text-dim: #475569; --wr-text-mute: #64748b;
+            --wr-accent: #1d4ed8; --wr-accent-hover: #1e40af;
+            --wr-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+        body[data-theme="dark"] {
+            --wr-bg-0: #070b11; --wr-bg-1: #0c131f; --wr-bg-2: #121d2f; --wr-bg-3: #1a2942;
+            --wr-border: rgba(56, 139, 253, 0.22); --wr-border-strong: rgba(79, 195, 247, 0.45);
+            --wr-text: #eef3fa; --wr-text-dim: #a6b8cf; --wr-text-mute: #7b93b0;
+            --wr-accent: #0284c7; --wr-accent-hover: #0369a1;
+            --wr-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
+        }
+        body {
+            background-color: var(--wr-bg-0) !important;
+            color: var(--wr-text) !important;
+            padding-top: 0 !important;
+        }
+        .wr-odor-nav {
+            position: sticky; top: 0; z-index: 900;
+            background: var(--wr-bg-2); color: var(--wr-text);
+            border-bottom: 2px solid var(--wr-accent);
+            box-shadow: var(--wr-shadow);
+            padding: 8px 18px; margin-bottom: 16px;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        }
+        .wr-odor-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--wr-text); }
+        .wr-odor-brand span { color: var(--wr-accent); }
+        .wr-odor-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .wr-odor-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            height: 36px; padding: 0 12px; border-radius: 8px;
+            background: var(--wr-bg-3); color: var(--wr-text);
+            border: 1px solid var(--wr-border); font-size: 13.5px; font-weight: 700;
+            text-decoration: none; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+        }
+        .wr-odor-btn:hover { border-color: var(--wr-accent); }
+        .wr-odor-sim-wrap {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(29, 78, 216, 0.08);
+            border: 1px solid var(--wr-border-strong);
+            border-radius: 8px; padding: 0 8px 0 10px; height: 36px;
+        }
+        .wr-odor-sim-label {
+            font-size: 12px; font-weight: 700; color: var(--wr-accent); white-space: nowrap;
+        }
+        .wr-odor-sim-select {
+            background: transparent; color: var(--wr-text); border: none; outline: none;
+            font-size: 13px; font-weight: 700; cursor: pointer; padding: 2px 4px;
+            font-family: inherit; max-width: 245px;
+        }
+        .wr-odor-sim-select option {
+            background: var(--wr-bg-2); color: var(--wr-text); font-weight: 600;
+        }
+        .wr-maint-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+            background: #dc2626; color: #fff; font-size: 11px; font-weight: 800;
+        }
+        .wr-maint-badge.ok { background: #16a34a; }
+        .maint-tab-btn {
+            padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
+            border: 1px solid var(--wr-border); background: var(--wr-bg-3); color: var(--wr-text-dim);
+            cursor: pointer; transition: all 0.15s;
+        }
+        .maint-tab-btn.active {
+            background: var(--wr-accent); color: #fff; border-color: var(--wr-accent);
+        }
+        .maint-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 10px 12px; border-radius: 10px; border: 1px solid var(--wr-border);
+            background: var(--wr-bg-1); margin-bottom: 8px; flex-wrap: wrap;
+        }
+        .maint-bar-track {
+            width: 100%; height: 6px; border-radius: 999px; background: var(--wr-border); overflow: hidden; margin-top: 5px;
+        }
+        .maint-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
+        .maint-lockout-banner {
+            display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            padding: 10px 16px; border-radius: 10px; margin-bottom: 14px;
+            background: rgba(245, 158, 11, 0.14); border: 1.5px solid #d97706; color: #b45309;
+            font-weight: 700; font-size: 14px;
+        }
+        body[data-theme="dark"] .maint-lockout-banner { color: #fde68a; background: rgba(245, 158, 11, 0.18); }
+        .maint-lockout-banner.show { display: flex; }
+        .wr-odor-btn.primary { background: var(--wr-accent); color: #fff; border-color: var(--wr-accent); }
+        .wr-odor-btn.primary:hover { background: var(--wr-accent-hover); }
+
+        .card {
+            background-color: var(--wr-bg-2) !important;
+            border-color: var(--wr-border) !important;
+            box-shadow: var(--wr-shadow) !important;
+            color: var(--wr-text) !important;
+        }
+        .card:hover { border-color: var(--wr-border-strong) !important; }
+        .gauge-mask { background: var(--wr-bg-2) !important; }
+        .gauge-needle, .gauge-center-dot { background: var(--wr-text) !important; }
+        .bg-purple-600 { background-color: var(--wr-accent) !important; }
+        .hover\:bg-purple-700:hover { background-color: var(--wr-accent-hover) !important; }
+        .text-purple-400 { color: var(--wr-accent) !important; }
+
+        /* Light theme overrides for Tailwind dark utility classes */
+        body[data-theme="light"] .text-white { color: #0f172a !important; }
+        body[data-theme="light"] button.bg-purple-600,
+        body[data-theme="light"] button.bg-green-600,
+        body[data-theme="light"] button.bg-red-600,
+        body[data-theme="light"] button[class*="bg-emerald-"],
+        body[data-theme="light"] button[class*="bg-teal-"],
+        body[data-theme="light"] button[class*="bg-green-"],
+        body[data-theme="light"] button.bg-blue-600,
+        body[data-theme="light"] .wr-odor-btn.primary { color: #ffffff !important; }
+        body[data-theme="light"] .text-slate-200,
+        body[data-theme="light"] .text-slate-300 { color: #334155 !important; }
+        body[data-theme="light"] .text-slate-400,
+        body[data-theme="light"] .text-slate-500 { color: #64748b !important; }
+        body[data-theme="light"] .bg-slate-900,
+        body[data-theme="light"] .bg-slate-800 { background-color: #f8fafc !important; }
+        body[data-theme="light"] .bg-slate-700 { background-color: #e2e8f0 !important; color: #0f172a !important; }
+        body[data-theme="light"] .border-slate-700,
+        body[data-theme="light"] .border-slate-600 { border-color: #cbd5e1 !important; }
+        body[data-theme="light"] .bg-green-900\/50 { background-color: #dcfce7 !important; border-color: #86efac !important; color: #15803d !important; }
+        body[data-theme="light"] .text-green-300,
+        body[data-theme="light"] .text-green-400 { color: #15803d !important; }
+        body[data-theme="light"] .odor-tooltip,
+        body[data-theme="light"] .avg-odor-label {
+            background-color: rgba(255, 255, 255, 0.95) !important;
+            color: #0f172a !important; border-color: #cbd5e1 !important;
+        }
+        body[data-theme="light"] .lang-btn.active { color: #1d4ed8 !important; }
+        body[data-theme="light"] .lang-btn.inactive { color: #64748b !important; }
+
+
+        .wr-odor-logo { height: 48px; width: auto; min-width: 48px; object-fit: contain; background: rgba(255,255,255,0.95); padding: 3px 7px; border-radius: 8px; border: 1px solid var(--wr-border); }
+        .wr-odor-brand-logo { height: 36px; width: auto; object-fit: contain; background: rgba(255,255,255,0.95); padding: 3px 7px; border-radius: 8px; border: 1px solid var(--wr-border); }
+        /* Light theme: fix dark translucent tiles (bg-slate-900/xx, bg-slate-600/800) */
+        body[data-theme="light"] [class*="bg-slate-900/"],
+        body[data-theme="light"] [class*="bg-slate-800/"],
+        body[data-theme="light"] .bg-slate-600 { background-color: #f1f5f9 !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+        body[data-theme="light"] .text-slate-100,
+        body[data-theme="light"] .text-slate-50 { color: #0f172a !important; }
+        body[data-theme="light"] .text-yellow-400, body[data-theme="light"] .text-yellow-300 { color: #b45309 !important; }
+        body[data-theme="light"] .text-red-400, body[data-theme="light"] .text-red-300 { color: #b91c1c !important; }
+        body[data-theme="light"] .text-blue-400, body[data-theme="light"] .text-blue-300, body[data-theme="light"] .text-sky-400 { color: #1d4ed8 !important; }
+        body[data-theme="light"] .text-purple-300 { color: #6d28d9 !important; }
+
+        /* ===== War Room Flagship Polish (KPI Strip, Status Cards, Tabular Nums) ===== */
+        .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+        .odor-kpi-strip {
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px; margin-bottom: 18px;
+        }
+        @media (max-width: 1024px) { .odor-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 560px)  { .odor-kpi-strip { grid-template-columns: 1fr; } }
+        .odor-kpi {
+            background: var(--wr-bg-2); border: 1px solid var(--wr-border);
+            border-radius: 12px; padding: 14px 16px; box-shadow: var(--wr-shadow);
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .odor-kpi-lbl { font-size: 12.5px; font-weight: 700; color: var(--wr-text-dim); display: flex; justify-content: space-between; align-items: center; }
+        .odor-kpi-val { font-size: 28px; font-weight: 800; line-height: 1.1; color: var(--wr-text); }
+        .odor-kpi-sub { font-size: 12px; color: var(--wr-text-mute); font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+        .odor-dot { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+        .odor-dot i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+        .odor-barn-card {
+            background: var(--wr-bg-2); border: 1px solid var(--wr-border);
+            border-top: 3.5px solid #16a34a; border-radius: 12px; padding: 15px 16px;
+            box-shadow: var(--wr-shadow); position: relative; cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .odor-barn-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12); border-color: var(--wr-border-strong); }
+        .odor-barn-card.st-warn { border-top-color: #d97706; }
+        .odor-barn-card.st-crit { border-top-color: #dc2626; }
+        .odor-barn-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-right: 24px; }
+        .odor-barn-title { font-size: 18px; font-weight: 800; color: var(--wr-text); line-height: 1.2; }
+        .odor-pill {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+            white-space: nowrap; border: 1px solid transparent;
+        }
+        .odor-pill.ok   { background: #dcfce7; color: #15803d; border-color: #86efac; }
+        .odor-pill.warn { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+        .odor-pill.crit { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+        body[data-theme="dark"] .odor-pill.ok   { background: rgba(34,197,94,0.16); color: #4ade80; border-color: rgba(34,197,94,0.45); }
+        body[data-theme="dark"] .odor-pill.warn { background: rgba(245,158,11,0.16); color: #fbbf24; border-color: rgba(245,158,11,0.48); }
+        body[data-theme="dark"] .odor-pill.crit { background: rgba(239,68,68,0.18); color: #f87171; border-color: rgba(239,68,68,0.52); }
+
+        .odor-metrics-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .odor-mbox {
+            background: var(--wr-bg-3); border: 1px solid var(--wr-border);
+            border-radius: 9px; padding: 9px 11px;
+        }
+        .odor-mlbl { font-size: 11.5px; font-weight: 700; color: var(--wr-text-mute); }
+        .odor-mval { font-size: 21px; font-weight: 800; line-height: 1.2; margin: 2px 0 5px; }
+        .odor-bar { width: 100%; height: 5px; border-radius: 999px; background: rgba(148,163,184,0.28); overflow: hidden; }
+        .odor-bar > i { display: block; height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+        .odor-barn-foot {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-top: 8px; border-top: 1px solid var(--wr-border);
+            font-size: 12.5px; font-weight: 700; color: var(--wr-accent);
+        }
+        .odor-barn-card .remove-btn { top: 12px; right: 12px; opacity: 0.45; }
+        .odor-barn-card:hover .remove-btn { opacity: 1; }
+
+        /* Hide duplicate logo in inner headers since sticky topbar already shows KSP logo */
+        #overview-page > header .wr-odor-logo,
+        #dashboard-page > header .wr-odor-logo { display: none !important; }
+        #overview-page > header,
+        #dashboard-page > header {
+            background: var(--wr-bg-2); border: 1px solid var(--wr-border);
+            border-radius: 12px; padding: 14px 18px; box-shadow: var(--wr-shadow);
+            margin-bottom: 16px !important;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8" data-theme="light">
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="custom-modal" class="modal-overlay">
+        <div class="modal-content max-w-md text-center">
+            <div class="mb-4 text-red-400 mx-auto w-12 h-12 flex items-center justify-center bg-red-900/30 rounded-full">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 id="modal-title" class="text-lg font-bold text-white mb-2">Confirm Action</h3>
+            <p id="modal-message" class="text-slate-400 mb-6">Are you sure?</p>
+            <div class="flex justify-center space-x-3">
+                <button id="modal-cancel" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition-colors">Cancel</button>
+                <button id="modal-confirm" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Configurable Setpoints & Webhook Modal (Area 5) -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-content max-w-xl text-left">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
+                <h3 class="text-xl font-bold text-white flex items-center">
+                    <i data-lucide="sliders-horizontal" class="w-5 h-5 mr-2 text-purple-400"></i>
+                    <span data-i18n="settings.title">ตั้งค่าเกณฑ์แจ้งเตือนและต้นทุน (Setpoints)</span>
+                </h3>
+                <button id="close-settings-btn" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div>
+                    <label class="block text-slate-300 mb-1" data-i18n="settings.odorCrit">เกณฑ์กลิ่นวิกฤต (D/T)</label>
+                    <input type="number" step="0.1" id="set-odor-crit" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1" data-i18n="settings.dpClogged">เกณฑ์แผงกรองตัน (ΔP Pa)</label>
+                    <input type="number" step="1" id="set-dp-clogged" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1" data-i18n="settings.nh3Alert">เกณฑ์แอมโมเนียเตือน (NH3 ppm)</label>
+                    <input type="number" step="1" id="set-nh3-alert" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1" data-i18n="settings.tankMin">ระดับน้ำขั้นต่ำตัดปั๊ม (%)</label>
+                    <input type="number" step="1" id="set-tank-min" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1" data-i18n="settings.costSolution">ค่าน้ำยาดับกลิ่น (บาท/ลิตร)</label>
+                    <input type="number" step="1" id="set-cost-sol" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1" data-i18n="settings.costPower">ค่าไฟฟ้า (บาท/หน่วย kWh)</label>
+                    <input type="number" step="0.1" id="set-cost-pwr" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg p-2">
+                </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-slate-700">
+                <label class="block text-sm text-slate-300 mb-1" data-i18n="settings.webhookLabel">Webhook แจ้งเตือน (LINE OA / Telegram URL)</label>
+                <div class="flex gap-2">
+                    <input type="text" id="set-webhook-url" placeholder="https://api.telegram.org/bot.../sendMessage" class="flex-1 bg-slate-900 border border-slate-700 text-white rounded-lg p-2 text-sm">
+                    <button id="test-webhook-btn" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg text-sm font-medium transition-colors" data-i18n="settings.testWebhook">ทดสอบ</button>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 mt-6">
+                <button id="cancel-settings-btn" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition-colors" data-i18n="settings.cancel">ยกเลิก</button>
+                <button id="save-settings-btn" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors" data-i18n="settings.save">บันทึกการตั้งค่า</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Maintenance & Calibration Modal -->
+    <div id="maintenance-modal" class="modal-overlay">
+        <div class="modal-content max-w-2xl text-left" style="max-height:88vh;overflow-y:auto;">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
+                <h3 class="text-xl font-bold flex items-center gap-2">
+                    <span>🔧</span>
+                    <span>ศูนย์บำรุงรักษา & สอบเทียบระบบบำบัดกลิ่น (Maintenance Center)</span>
+                </h3>
+                <button id="close-maint-btn" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="flex gap-2 flex-wrap mb-4">
+                <button type="button" class="maint-tab-btn active" data-maint-tab="schedule">📅 รอบบำรุงรักษา & สอบเทียบ</button>
+                <button type="button" class="maint-tab-btn" data-maint-tab="lockout">🔒 โหมดซ่อมบำรุง (Safety Lockout)</button>
+                <button type="button" class="maint-tab-btn" data-maint-tab="checklist">📋 ใบงาน Checklist</button>
+            </div>
+
+            <!-- Tab 1: PM & Calibration Schedule -->
+            <div id="maint-tab-schedule">
+                <p class="text-xs text-slate-400 mb-3">แจ้งเตือนรอบบำรุงรักษาแผงกรอง หัวฉีด ปั๊ม พัดลม และรอบสอบเทียบเซนเซอร์ (pH/EC/NH₃/H₂S)</p>
+                <div id="maint-schedule-list"></div>
+            </div>
+
+            <!-- Tab 2: Safety Lockout / Maintenance Mode -->
+            <div id="maint-tab-lockout" class="hidden">
+                <p class="text-xs text-slate-400 mb-3">เปิดโหมดซ่อมบำรุงรายเล้า เพื่อ<strong>ล็อกปั๊มไม่ให้ AI สั่งเดินเครื่องเอง</strong> และ<strong>ระงับ Alarm หลอก</strong>ระหว่างช่างปฏิบัติงาน</p>
+                <div class="flex items-center gap-2 mb-3 text-sm">
+                    <span>ระยะเวลาล็อกอัตโนมัติ:</span>
+                    <select id="maint-duration-select" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-sm">
+                        <option value="30">30 นาที</option>
+                        <option value="60" selected>1 ชั่วโมง</option>
+                        <option value="120">2 ชั่วโมง</option>
+                        <option value="240">4 ชั่วโมง</option>
+                    </select>
+                </div>
+                <div id="maint-lockout-list"></div>
+            </div>
+
+            <!-- Tab 3: Work Order Checklist -->
+            <div id="maint-tab-checklist" class="hidden">
+                <p class="text-xs text-slate-400 mb-3">ติ๊กตรวจสอบรายการหลังซ่อมบำรุงเสร็จ เพื่อบันทึก Audit Log และรีเซ็ตตัวนับชั่วโมง/ΔP</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 text-sm">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">เล้าที่ดำเนินการ</label>
+                        <select id="maint-wo-barn" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">ชื่อช่าง / ผู้รับผิดชอบ</label>
+                        <input type="text" id="maint-wo-tech" value="ช่างเทคนิค KSP" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm">
+                    </div>
+                </div>
+                <div id="maint-checklist-items" class="space-y-2 mb-4 text-sm">
+                    <label class="maint-row cursor-pointer"><span class="flex items-center gap-2"><input type="checkbox" class="maint-chk" value="filter"> 1. ล้างแผงกรอง / Backwash Packing Media และตรวจ ΔP</span></label>
+                    <label class="maint-row cursor-pointer"><span class="flex items-center gap-2"><input type="checkbox" class="maint-chk" value="nozzle"> 2. ถอดล้างหัวฉีดสเปรย์ และเช็คแรงดันท่อ (2.0–2.8 bar)</span></label>
+                    <label class="maint-row cursor-pointer"><span class="flex items-center gap-2"><input type="checkbox" class="maint-chk" value="sump"> 3. ถ่ายตะกอนถังพักน้ำ (Sump Desludge) และเช็คระดับน้ำยา</span></label>
+                    <label class="maint-row cursor-pointer"><span class="flex items-center gap-2"><input type="checkbox" class="maint-chk" value="calib"> 4. สอบเทียบหัววัด pH / EC และเช็คค่าเซนเซอร์ NH₃ / H₂S</span></label>
+                    <label class="maint-row cursor-pointer"><span class="flex items-center gap-2"><input type="checkbox" class="maint-chk" value="test"> 5. ปลดล็อก Safety Lockout และทดสอบเดินปั๊ม/พัดลม</span></label>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" id="maint-wo-submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-sm">✅ บันทึกปิดใบงาน & รีเซ็ตตัวนับ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <header class="wr-odor-nav">
+        <div class="wr-odor-brand"><img src="ksp_logo.png" alt="KSP" class="wr-odor-brand-logo">
+            <span>Smart Pig</span> Odor Control <span style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(29,78,216,0.12);color:var(--wr-accent);">v3.0 · KSP</span>
+        </div>
+        <div class="wr-odor-actions">
+            <div class="wr-odor-sim-wrap" title="เลือกสถานการณ์จำลอง (Simulation Scenario)">
+                <span class="wr-odor-sim-label" data-i18n="nav.simLabel">🧪 จำลอง:</span>
+                <select id="wrOdorSimSelect" class="wr-odor-sim-select" aria-label="Simulation Scenario">
+                    <option value="normal" data-i18n="nav.simNormal">🟢 ปกติ (Normal Operation)</option>
+                    <option value="feeding_peak" data-i18n="nav.simFeeding">🟡 ช่วงให้อาหาร / กลิ่นสูง (Feeding Peak)</option>
+                    <option value="clogged_filter" data-i18n="nav.simClogged">🔴 แผงกรองตัน (Clogged Filter ΔP สูง)</option>
+                    <option value="nozzle_tank_low" data-i18n="nav.simTankLow">🟠 น้ำยาต่ำ / ตัดปั๊ม (Low Tank / Dry-Run)</option>
+                    <option value="ph_ec_drift" data-i18n="nav.simPhEc">🟣 น้ำหมุนเวียนเสื่อม (pH สูง / EC > 2,500)</option>
+                    <option value="wind_community" data-i18n="nav.simWind">💨 ลมพัดเข้าชุมชน (Community Downwind)</option>
+                    <option value="nozzle_clogged" data-i18n="nav.simNozzle">🛠️ หัวฉีดอุดตัน (P สูง / Flow ต่ำ)</option>
+                    <option value="sensor_drift" data-i18n="nav.simSensor">📡 เซนเซอร์ pH/NH₃ ครบกำหนดสอบเทียบ</option>
+                </select>
+            </div>
+            <button type="button" class="wr-odor-btn" id="wrOdorMaintBtn" title="Maintenance & Safety Lockout">🔧 <span data-i18n="nav.maint">ซ่อมบำรุง</span> <span id="wrMaintBadge" class="wr-maint-badge">2</span></button>
+            <a class="wr-odor-btn" href="index.html" data-i18n="nav.home">← เมนูหลัก</a>
+            <a class="wr-odor-btn" href="warroom.html">🖥️ War Room</a>
+            <a class="wr-odor-btn" href="barnsummary.html">📊 Barn Summary</a>
+            <button type="button" class="wr-odor-btn" id="wrOdorThemeBtn" title="Toggle Light/Dark Theme">☀️ โหมดสว่าง</button>
+        </div>
+    </header>
+
+    <main id="app-main-content" class="px-4 pb-8">
+        <!-- ==================== OVERVIEW PAGE ==================== -->
+        <section id="overview-page" class="max-w-screen-2xl mx-auto">
+            <header class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center">
+                <div class="flex items-center space-x-3">
+                    <img src="ksp_logo.png" alt="K.S.P. Equipment Logo" class="wr-odor-logo">
+                    <div>
+                        <h1 class="text-xl font-bold text-white mb-1"><span class="company-name-display"></span></h1>
+                        <h1 class="text-3xl font-bold text-white"><span class="farm-name-display">Odor System KSP</span>: <span data-i18n="farmOverviewTitle">ภาพรวมฟาร์ม</span></h1>
+                        <p class="text-lg text-slate-400" data-i18n="farmOverviewSubtitle">สรุปสถานะโรงเรือนทั้งหมด</p>
+                        <div class="mt-2">
+                            <label for="farm-name-input" class="text-sm font-medium text-slate-400 mr-2" data-i18n="farmNameLabel">ชื่อฟาร์ม:</label>
+                            <input type="text" id="farm-name-input" class="bg-slate-700 border border-slate-600 text-white rounded-md p-1 text-sm w-full md:w-auto">
+                        </div>
+                    </div>
+                </div>
+                <div class="text-right mt-4 md:mt-0">
+                    <div class="flex justify-end space-x-2 mb-1">
+                        <button id="lang-th" class="lang-btn active">TH</button>
+                        <span class="text-sm text-slate-500">|</span>
+                        <button id="lang-en" class="lang-btn inactive">EN</button>
+                    </div>
+                    <div class="flex items-center justify-end space-x-2">
+                        <span class="network-dot w-3 h-3 bg-green-500 rounded-full"></span>
+                        <span class="network-text text-sm font-semibold text-green-400" data-i18n="status.online">ออนไลน์</span>
+                    </div>
+                    <div class="text-sm text-slate-500"><span data-i18n="lastUpdated">อัปเดตล่าสุด</span>: <span id="overview-last-updated">...</span></div>
+                </div>
+            </header>
+
+            <div id="odorKpiStrip" class="odor-kpi-strip tnum"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Barn Cards Grid -->
+                <article class="lg:col-span-3 space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-white" data-i18n="barnStatusTitle">สถานะโรงเรือน</h2>
+                        <button id="add-barn-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg flex items-center transition-all duration-200">
+                            <i data-lucide="plus" class="w-4 h-4 mr-1"></i>
+                            <span data-i18n="barnStatus.addBarn">เพิ่มโรงเรือน</span>
+                        </button>
+                    </div>
+                    <div id="barns-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+                </article>
+
+                <!-- Farm Map + Wind Plume & Dispersion (Area 4) -->
+                <article class="lg:col-span-2 space-y-6">
+                    <div class="card p-4 md:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <h2 class="text-xl font-bold text-white flex items-center">
+                                <i data-lucide="map" class="w-5 h-5 mr-2 text-purple-400"></i>
+                                <span data-i18n="farmMapTitle">แผนที่ฟาร์ม & ทิศทางกลุ่มกลิ่น (Wind Plume)</span>
+                            </h2>
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                <span class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300 flex items-center">
+                                    <i data-lucide="compass" class="w-3.5 h-3.5 mr-1 text-purple-400"></i>
+                                    <span id="map-wind-badge">Wind: NE (45°) • 7.2 km/h</span>
+                                </span>
+                                <span id="map-community-risk" class="px-2.5 py-1 rounded-full bg-green-900/50 border border-green-700 text-green-300 font-semibold">
+                                    Community: Safe
+                                </span>
+                            </div>
+                        </div>
+                        <div id="map" class="map-placeholder"><p data-i18n="mapLoading">กำลังโหลดแผนที่...</p></div>
+                    </div>
+                </article>
+
+                <!-- Map GPS Settings (incl. Sensitive Zone Pin) -->
+                <article class="lg:col-span-1 space-y-6">
+                    <div id="map-settings-card" class="card p-4 md:p-6">
+                        <h2 class="text-xl font-bold mb-4 text-white" data-i18n="mapSettingsTitle">อัปเดตตำแหน่ง</h2>
+                        <div class="space-y-3" id="gps-inputs-container" style="max-height: 460px; overflow-y: auto;"></div>
+                        <button id="update-map-btn" class="mt-4 w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg transition-colors" data-i18n="mapSettingsButton">อัปเดตแผนที่</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ==================== DASHBOARD PAGE ==================== -->
+        <section id="dashboard-page" class="max-w-screen-2xl mx-auto hidden" data-barn-id="">
+            <div id="maint-lockout-banner" class="maint-lockout-banner">
+                <span>🔒 <strong>โหมดซ่อมบำรุง (Safety Lockout) กำลังทำงาน</strong> — ล็อกปั๊ม OFF และระงับ Alarm ชั่วคราว <span id="maint-lockout-until"></span></span>
+                <button type="button" id="maint-lockout-release-btn" class="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold">ปลดล็อก (Exit Maintenance)</button>
+            </div>
+            <header class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="flex items-center space-x-3">
+                    <img src="ksp_logo.png" alt="K.S.P. Equipment Logo" class="wr-odor-logo hidden md:block">
+                    <div>
+                        <button id="back-to-overview-btn" class="text-sm text-purple-400 hover:text-purple-300 flex items-center mb-1">
+                            <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i>
+                            <span data-i18n="dashboard.backButton">กลับไปหน้าภาพรวมฟาร์ม</span>
+                        </button>
+                        <h1 class="text-xl font-bold text-white mb-1"><span class="company-name-display"></span></h1>
+                        <h1 id="main-title" class="text-3xl font-bold text-white"><span class="farm-name-display">Odor System KSP</span>: <span data-i18n="dashboard.title">AI Dashboard</span></h1>
+                        <p id="sub-title" class="text-lg text-slate-400">กำลังโหลด...</p>
+                    </div>
+                </div>
+                <div class="text-right w-full md:w-auto flex flex-col items-end">
+                    <div class="flex items-center gap-3 mb-2">
+                        <button id="open-settings-btn" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-medium px-3 py-1.5 rounded-lg flex items-center transition-colors">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4 mr-1.5 text-purple-400"></i>
+                            <span data-i18n="settings.button">ตั้งค่าเกณฑ์ (Setpoints)</span>
+                        </button>
+                        <div class="flex space-x-2">
+                            <button id="lang-th-dash" class="lang-btn active">TH</button>
+                            <span class="text-sm text-slate-500">|</span>
+                            <button id="lang-en-dash" class="lang-btn inactive">EN</button>
+                        </div>
+                    </div>
+                    <div id="control-mode-label" class="text-xl font-semibold text-purple-400" data-i18n="dashboard.modeAI">โหมด: AI (AI-MODE)</div>
+                    <div class="flex items-center justify-end space-x-2 mt-1">
+                        <span class="network-dot w-3 h-3 bg-green-500 rounded-full"></span>
+                        <span class="network-text text-sm font-semibold text-green-400" data-i18n="status.online">ออนไลน์</span>
+                    </div>
+                    <div class="text-sm text-slate-500"><span data-i18n="lastUpdated">อัปเดตล่าสุด</span>: <span id="dashboard-last-updated">...</span></div>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+                <!-- AREA 1: Inlet vs Outlet Removal Efficiency -->
+                <article class="card p-4 md:p-6 lg:col-span-3 xl:col-span-2">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-white flex items-center">
+                                <i data-lucide="gauge" class="w-5 h-5 mr-2 text-emerald-400"></i>
+                                <span data-i18n="eff.title">ประสิทธิภาพการบำบัดกลิ่น (Inlet vs Outlet)</span>
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-0.5" data-i18n="eff.subtitle">เปรียบเทียบค่าก่อนเข้าแผงกรอง และหลังออกจากห้องกรอง</p>
+                        </div>
+                        <div class="text-right">
+                            <div id="removal-eff-pct" class="text-3xl font-bold text-emerald-400">0.0%</div>
+                            <div class="text-xs text-slate-400" data-i18n="eff.removalRate">Removal Efficiency</div>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-3 mb-4">
+                        <div id="removal-eff-bar" class="bg-emerald-500 h-3 rounded-full transition-all duration-300" style="width: 75%"></div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+                            <div class="text-xs text-slate-400" data-i18n="eff.inletOdor">กลิ่นก่อนเข้า (Inlet)</div>
+                            <div id="val-inlet-odor" class="text-xl font-bold text-amber-400 mt-1">0.0</div>
+                            <div class="text-xs text-slate-500">D/T</div>
+                        </div>
+                        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+                            <div class="text-xs text-slate-400" data-i18n="eff.outletOdor">กลิ่นหลังกรอง (Outlet)</div>
+                            <div id="val-outlet-odor" class="text-xl font-bold text-emerald-400 mt-1">0.0</div>
+                            <div class="text-xs text-slate-500">D/T</div>
+                        </div>
+                        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+                            <div class="text-xs text-slate-400" data-i18n="eff.inletNh3">NH3 ก่อนเข้า</div>
+                            <div id="val-inlet-nh3" class="text-xl font-bold text-amber-400 mt-1">0.0</div>
+                            <div class="text-xs text-slate-500">ppm</div>
+                        </div>
+                        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+                            <div class="text-xs text-slate-400" data-i18n="eff.outletNh3">NH3 หลังกรอง</div>
+                            <div id="val-outlet-nh3" class="text-xl font-bold text-emerald-400 mt-1">0.0</div>
+                            <div class="text-xs text-slate-500">ppm</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- AREA 2: Scrubber & Hydraulic Health -->
+                <article class="card p-4 md:p-6 lg:col-span-3 xl:col-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-white flex items-center">
+                            <i data-lucide="waves" class="w-5 h-5 mr-2 text-cyan-400"></i>
+                            <span data-i18n="scrubber.title">สุขภาพระบบน้ำและหัวฉีด (Scrubber Health)</span>
+                        </h2>
+                        <span id="nozzle-health-badge" class="text-xs px-2.5 py-1 rounded-full bg-green-900/50 border border-green-700 text-green-300 font-semibold">Nozzles: Normal</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700 text-center">
+                            <div class="text-xs text-slate-400" data-i18n="scrubber.ph">ค่า pH น้ำหมุนเวียน</div>
+                            <div id="val-water-ph" class="text-2xl font-bold text-cyan-400 mt-1">6.8</div>
+                            <div id="ph-status-sub" class="text-xs text-green-400">Optimal (6.0-7.5)</div>
+                        </div>
+                        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700 text-center">
+                            <div class="text-xs text-slate-400" data-i18n="scrubber.ec">ค่า EC / ตะกอน</div>
+                            <div id="val-water-ec" class="text-2xl font-bold text-blue-400 mt-1">1,450</div>
+                            <div id="ec-blowdown-sub" class="text-xs text-slate-400">µS/cm • Blowdown OFF</div>
+                        </div>
+                        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700 text-center">
+                            <div class="text-xs text-slate-400" data-i18n="scrubber.tank">ระดับน้ำ / น้ำยา</div>
+                            <div id="val-tank-level" class="text-2xl font-bold text-emerald-400 mt-1">78%</div>
+                            <div class="w-full bg-slate-700 rounded-full h-1.5 mt-1.5">
+                                <div id="tank-level-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all" style="width: 78%"></div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700 text-center">
+                            <div class="text-xs text-slate-400" data-i18n="scrubber.flow">อัตราไหล / แรงดันท่อ</div>
+                            <div id="val-flow-rate" class="text-xl font-bold text-indigo-400 mt-1">0.0 L/m</div>
+                            <div id="val-line-press" class="text-xs text-slate-400">0.0 bar</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- AI Behavioral Insights -->
+                <article class="card p-4 md:p-6 lg:col-span-1 xl:col-span-1">
+                    <h2 class="text-xl font-bold mb-4 text-white" data-i18n="dashboard.aiInsights">AI: ข้อมูลเชิงพฤติกรรม (Insights)</h2>
+                    <ul class="space-y-3">
+                        <li class="flex items-center text-base"><i data-lucide="utensils-crossed" class="w-5 h-5 mr-3 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.feeding">การให้อาหาร:</span><span id="feeding-status" class="ml-auto font-semibold text-slate-300">...</span></li>
+                        <li class="flex items-center text-base"><i data-lucide="sun-moon" class="w-5 h-5 mr-3 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.lighting">ช่วงแสง:</span><span id="lighting-status" class="ml-auto font-semibold text-slate-300">...</span></li>
+                        <li class="flex items-center text-base"><i data-lucide="glass-water" class="w-5 h-5 mr-3 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.watering">การดื่มน้ำ:</span><span id="water-status" class="ml-auto font-semibold text-slate-300">...</span></li>
+                    </ul>
+                    <p id="ai-insight-text" class="text-sm text-purple-300 font-semibold mt-4 min-h-16 bg-slate-900/50 p-3 rounded-md"></p>
+                </article>
+
+                <!-- Air Quality & Pollutants -->
+                <article class="card p-4 md:p-6 lg:col-span-2 xl:col-span-3">
+                    <h2 class="text-xl font-bold mb-4 text-white" data-i18n="dashboard.airQualityTitle">คุณภาพอากาศ & มลพิษ (Air Quality - Outlet)</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700 text-center">
+                            <div class="text-slate-400 text-xs mb-1" data-i18n="dashboard.nh3">แอมโมเนีย (NH3)</div>
+                            <div id="val-nh3" class="text-2xl font-bold text-green-400">0.0</div>
+                            <div class="text-xs text-slate-500">ppm</div>
+                        </div>
+                        <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700 text-center">
+                            <div class="text-slate-400 text-xs mb-1" data-i18n="dashboard.h2s">ก๊าซไข่เน่า (H2S)</div>
+                            <div id="val-h2s" class="text-2xl font-bold text-green-400">0.00</div>
+                            <div class="text-xs text-slate-500">ppm</div>
+                        </div>
+                        <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700 text-center">
+                            <div class="text-slate-400 text-xs mb-1" data-i18n="dashboard.tvoc">สารระเหย (TVOC)</div>
+                            <div id="val-tvoc" class="text-2xl font-bold text-blue-400">0</div>
+                            <div class="text-xs text-slate-500">ppb</div>
+                        </div>
+                        <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700 text-center">
+                            <div class="text-slate-400 text-xs mb-1" data-i18n="dashboard.pm25">ฝุ่น PM2.5</div>
+                            <div id="val-pm25" class="text-2xl font-bold text-yellow-400">0</div>
+                            <div class="text-xs text-slate-500">µg/m³</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Main Odor Trend Chart (Inlet vs Outlet + AI Predicted + Pump) -->
+                <article class="lg:col-span-2 xl:col-span-3 card p-4 md:p-6">
+                    <h2 class="text-xl font-bold mb-4 text-white" data-i18n="dashboard.chartTitle">กราฟวิเคราะห์แนวโน้ม (Inlet / Outlet Odor & AI Prediction)</h2>
+                    <div class="h-[410px]"><canvas id="odorChart"></canvas></div>
+                </article>
+
+                <!-- Right Column: System Status, Pump Control, Efficiency & Operating Cost (Area 6) -->
+                <article class="lg:col-span-1 xl:col-span-1 space-y-6">
+                    <div class="card p-4 md:p-5">
+                        <h2 class="text-lg font-bold mb-3 text-white" data-i18n="dashboard.systemStatus">สถานะระบบ</h2>
+                        <div class="flex items-center justify-center mb-3">
+                            <i id="system-status-icon" data-lucide="shield-check" class="w-10 h-10 mr-3 text-green-400"></i>
+                            <div>
+                                <span class="text-2xl font-bold text-white" id="system-status-text" data-i18n="status.normal">ปกติ</span>
+                                <div class="text-xs text-slate-400" data-i18n="dashboard.systemNominal">System Nominal</div>
+                            </div>
+                        </div>
+                        <div class="w-full bg-slate-700 rounded-full h-3.5">
+                            <div id="odor-gauge" class="bg-status-normal h-3.5 rounded-full transition-all duration-300" style="width: 25%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-slate-400 mt-1 px-1"><span>0 D/T</span><span>2.5</span><span>5 D/T</span></div>
+                    </div>
+
+                    <div class="card p-4 md:p-5">
+                        <h2 class="text-lg font-bold mb-3 text-white" data-i18n="dashboard.pumpControl">การควบคุมปั๊ม</h2>
+                        <ul class="space-y-2.5 text-base">
+                            <li class="flex items-center"><i data-lucide="spray-can" class="w-5 h-5 mr-2.5 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.pumpStatus">สถานะปั๊ม:</span><span id="pump-status" class="ml-auto font-semibold text-slate-400">OFF</span></li>
+                            <li class="flex items-center"><i data-lucide="settings" class="w-5 h-5 mr-2.5 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.pumpMode">โหมดทำงาน:</span><span id="pump-mode" class="ml-auto font-semibold">AI (0%)</span></li>
+                            <li class="flex items-center pt-2.5 border-t border-slate-700 mt-2">
+                                <span class="text-slate-300" data-i18n="dashboard.aiMode">AI Mode (Auto)</span>
+                                <label class="relative inline-flex items-center cursor-pointer ml-auto">
+                                    <input type="checkbox" id="mode-toggle" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                </label>
+                            </li>
+                        </ul>
+                        <div id="manual-controls" class="hidden mt-3 space-y-2">
+                            <button id="manual-pump-on" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors text-sm" data-i18n="dashboard.pumpOn">เปิดปั๊ม (ON)</button>
+                            <button id="manual-pump-off" class="w-full bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 px-4 rounded-lg transition-colors text-sm" data-i18n="dashboard.pumpOff">ปิดปั๊ม (OFF)</button>
+                        </div>
+                    </div>
+
+                    <!-- Operating Cost Tracker & Efficiency (Area 6) -->
+                    <div class="card p-4 md:p-5">
+                        <div class="flex justify-between items-center mb-3">
+                            <h2 class="text-lg font-bold text-white" data-i18n="dashboard.efficiencyTitle">ต้นทุน & ประสิทธิภาพ</h2>
+                            <span id="ai-cost-saving" class="text-xs px-2 py-0.5 rounded-full bg-emerald-900/60 border border-emerald-700 text-emerald-300 font-semibold">Save 28%</span>
+                        </div>
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex items-center"><i data-lucide="flask-conical" class="w-4 h-4 mr-2 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.efficiencySolution">การใช้สาร:</span><span id="solution-usage" class="ml-auto font-semibold text-slate-300">...</span></li>
+                            <li class="flex items-center"><i data-lucide="droplet" class="w-4 h-4 mr-2 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.efficiencyWater">การใช้น้ำ:</span><span id="water-usage" class="ml-auto font-semibold text-slate-300">...</span></li>
+                            <li class="flex items-center"><i data-lucide="zap" class="w-4 h-4 mr-2 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.efficiencyPower">การใช้พลังงาน:</span><span id="power-usage" class="ml-auto font-semibold text-slate-300">...</span></li>
+                            <li class="flex items-center pt-2 border-t border-slate-700">
+                                <i data-lucide="coins" class="w-4 h-4 mr-2 text-amber-400"></i>
+                                <span class="text-slate-300 font-semibold" data-i18n="cost.estDaily">ต้นทุนประเมิน/วัน:</span>
+                                <span id="est-daily-cost" class="ml-auto font-bold text-amber-400">฿0 / day</span>
+                            </li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- AREA 3: Predictive Maintenance (PM) -->
+                <article class="card p-4 md:p-6 lg:col-span-3 xl:col-span-2">
+                    <h2 class="text-xl font-bold mb-4 text-white flex items-center">
+                        <i data-lucide="wrench" class="w-5 h-5 mr-2 text-amber-400"></i>
+                        <span data-i18n="pm.title">การบำรุงรักษาเชิงพยากรณ์ (Predictive Maintenance)</span>
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-sm text-slate-400" data-i18n="pm.filterRul">อายุแผงกรองคงเหลือ (Filter RUL)</span>
+                                <span id="pm-rul-days" class="text-lg font-bold text-emerald-400">14 วัน</span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-2.5 my-2">
+                                <div id="pm-rul-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all" style="width: 72%"></div>
+                            </div>
+                            <p id="pm-rul-advice" class="text-xs text-slate-400">อัตราการตันปกติ แนะนำวางแผนล้างตามรอบ</p>
+                        </div>
+                        <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700 space-y-2 text-sm">
+                            <div class="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-1" data-i18n="pm.runningHours">ชั่วโมงการทำงานสะสม (Running Hours)</div>
+                            <div class="flex justify-between"><span class="text-slate-400">Scrubber Pump:</span><span id="pm-hrs-pump" class="font-mono font-semibold text-white">412.5 hrs</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Tunnel Fans:</span><span id="pm-hrs-tunnel" class="font-mono font-semibold text-white">1,284.2 hrs</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Booster Fans:</span><span id="pm-hrs-booster" class="font-mono font-semibold text-white">398.0 hrs</span></div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- AREA 6: Sensor Health & Calibration Reminder -->
+                <article class="card p-4 md:p-6 lg:col-span-3 xl:col-span-2">
+                    <h2 class="text-xl font-bold mb-4 text-white flex items-center">
+                        <i data-lucide="activity" class="w-5 h-5 mr-2 text-sky-400"></i>
+                        <span data-i18n="sensor.title">สุขภาพเซ็นเซอร์และรอบสอบเทียบ (Sensor Health)</span>
+                    </h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm" id="sensor-health-grid">
+                        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-semibold text-white">NH3 / H2S</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                            </div>
+                            <div class="text-xs text-green-400">Healthy</div>
+                            <div class="text-xs text-slate-500 mt-1">Cal: 42 days</div>
+                        </div>
+                        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-semibold text-white">Odor In/Out</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                            </div>
+                            <div class="text-xs text-green-400">Healthy</div>
+                            <div class="text-xs text-slate-500 mt-1">Cal: 28 days</div>
+                        </div>
+                        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-semibold text-white">pH / EC Probe</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+                            </div>
+                            <div class="text-xs text-yellow-400">Cal Soon</div>
+                            <div class="text-xs text-slate-500 mt-1">Cal: 5 days</div>
+                        </div>
+                        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-semibold text-white">ΔP / Flow</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                            </div>
+                            <div class="text-xs text-green-400">Healthy</div>
+                            <div class="text-xs text-slate-500 mt-1">Cal: 85 days</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Report Controls + Export CSV (Area 6) -->
+                <article class="lg:col-span-3 xl:col-span-4 card p-4">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                        <h2 class="text-xl font-bold text-white" data-i18n="dashboard.reportTitle">รายงาน (Report)</h2>
+                        <div class="flex flex-wrap items-center gap-2" id="report-controls">
+                            <button class="report-btn bg-purple-600 text-white text-sm py-1.5 px-3 rounded-md transition-colors" data-range="daily" data-i18n="dashboard.reportDaily">รายวัน</button>
+                            <button class="report-btn bg-slate-700 hover:bg-slate-600 text-slate-300 text-sm py-1.5 px-3 rounded-md transition-colors" data-range="weekly" data-i18n="dashboard.reportWeekly">รายสัปดาห์</button>
+                            <button class="report-btn bg-slate-700 hover:bg-slate-600 text-slate-300 text-sm py-1.5 px-3 rounded-md transition-colors" data-range="monthly" data-i18n="dashboard.reportMonthly">รายเดือน</button>
+                            <button class="report-btn bg-slate-700 hover:bg-slate-600 text-slate-300 text-sm py-1.5 px-3 rounded-md transition-colors" data-range="yearly" data-i18n="dashboard.reportYearly">รายปี</button>
+                            <button id="export-csv-btn" class="ml-0 sm:ml-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-1.5 px-3.5 rounded-md flex items-center transition-colors">
+                                <i data-lucide="download" class="w-4 h-4 mr-1.5"></i>
+                                <span data-i18n="report.exportCsv">Export CSV</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Report Charts -->
+                <article class="lg:col-span-3 xl:col-span-2 card p-4 md:p-6">
+                    <h2 class="text-xl font-bold mb-4 text-white" data-i18n="dashboard.reportChartOdorTitle">รายงาน (กลิ่น & แรงดัน)</h2>
+                    <div class="h-[300px]"><canvas id="reportChartOdor"></canvas></div>
+                </article>
+
+                <article class="lg:col-span-3 xl:col-span-2 card p-4 md:p-6">
+                    <h2 class="text-xl font-bold mb-4 text-white" data-i18n="dashboard.reportChartEffTitle">รายงานประสิทธิภาพระบบ (การใช้งาน)</h2>
+                    <div class="h-[300px]"><canvas id="reportChartEfficiency"></canvas></div>
+                </article>
+
+                <!-- Secondary Real-time Charts -->
+                <article class="lg:col-span-3 xl:col-span-2 card p-4 md:p-6">
+                    <h2 class="text-xl font-bold mb-4 text-white" data-i18n="dashboard.envChartHealthTitle">กราฟสุขภาพระบบ (ΔP)</h2>
+                    <div class="h-[300px]"><canvas id="systemHealthChart"></canvas></div>
+                </article>
+
+                <article class="lg:col-span-3 xl:col-span-2 card p-4 md:p-6">
+                    <h2 class="text-xl font-bold mb-4 text-white" data-i18n="dashboard.envChartInternalTitle">กราฟสภาพแวดล้อมภายใน</h2>
+                    <div class="h-[300px]"><canvas id="internalEnvChart"></canvas></div>
+                </article>
+
+                <!-- Filter Status Gauge -->
+                <article class="card p-4 md:p-6 lg:col-span-1 xl:col-span-1">
+                    <h2 class="text-xl font-bold mb-4 text-white" data-i18n="dashboard.filterStatus">สถานะระบบกรองกลิ่น</h2>
+                    <div class="flex flex-col items-center gap-4">
+                        <div class="gauge-container">
+                            <div class="gauge-semi-circle"></div>
+                            <div class="gauge-mask"></div>
+                            <div id="sp-needle" class="gauge-needle" style="transform: rotate(-90deg);"></div>
+                            <div class="gauge-center-dot"></div>
+                            <div id="static-pressure-value" class="gauge-value text-white">...</div>
+                        </div>
+                        <ul class="space-y-3 w-full">
+                            <li class="flex items-center text-base"><i data-lucide="filter" class="w-5 h-5 mr-2 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.filterPressureFilter">ΔP ห้องกรอง:</span><span id="filter-status-text" class="ml-auto font-semibold text-green-400">...</span></li>
+                            <li class="flex items-center text-base"><i data-lucide="wind" class="w-5 h-5 mr-2 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.filterPressureHouse">ΔP ในโรงเรือน:</span><span id="house-pressure-text" class="ml-auto font-semibold text-slate-300">...</span></li>
+                            <li class="flex items-center text-base"><i data-lucide="server-cog" class="w-5 h-5 mr-2 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.boosterFanStatus">Booster Fans:</span><span id="booster-fan-status" class="ml-auto font-semibold text-slate-300">...</span></li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- Internal Barn Status -->
+                <article class="card p-4 md:p-6 lg:col-span-1 xl:col-span-1">
+                    <h2 class="text-xl font-bold mb-4 text-white" data-i18n="dashboard.internalStatus">สถานะภายในโรงเรือน</h2>
+                    <ul class="space-y-3 text-base">
+                        <li class="flex items-center"><i data-lucide="alert-triangle" class="w-5 h-5 mr-3 text-amber-400"></i><span class="text-slate-400" data-i18n="dashboard.internalOdor">กลิ่นภายใน:</span><span id="internal-odor-value" class="ml-auto font-semibold text-amber-400">...</span></li>
+                        <li class="flex items-center"><i data-lucide="thermometer" class="w-5 h-5 mr-3 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.internalTemp">อุณหภูมิภายใน:</span><span id="internal-temp-data" class="ml-auto font-semibold text-slate-300">...</span></li>
+                        <li class="flex items-center"><i data-lucide="droplets" class="w-5 h-5 mr-3 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.internalRH">ความชื้นภายใน:</span><span id="internal-humidity-data" class="ml-auto font-semibold text-slate-300">...</span></li>
+                        <li class="flex items-center"><i data-lucide="wind" class="w-5 h-5 mr-3 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.airSpeed">ความเร็วลม:</span><span id="air-speed-data" class="ml-auto font-semibold text-slate-300">...</span></li>
+                        <li class="flex items-center"><i data-lucide="fan" class="w-5 h-5 mr-3 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.fansRunning">Tunnel Fans:</span><span id="fan-status" class="ml-auto font-semibold text-slate-300">...</span></li>
+                    </ul>
+                </article>
+
+                <!-- External Factors -->
+                <article class="card p-4 md:p-6 lg:col-span-1 xl:col-span-1">
+                    <h2 class="text-xl font-bold mb-4 text-white" data-i18n="dashboard.externalFactors">ปัจจัยสภาพแวดล้อม (ภายนอก)</h2>
+                    <ul class="space-y-3 text-base">
+                        <li class="flex items-center"><i data-lucide="thermometer" class="w-5 h-5 mr-3 text-red-400"></i><span class="text-slate-400" data-i18n="dashboard.externalTemp">อุณหภูมิภายนอก:</span><span id="temp-data" class="ml-auto font-semibold text-slate-300">...</span></li>
+                        <li class="flex items-center"><i data-lucide="droplets" class="w-5 h-5 mr-3 text-blue-400"></i><span class="text-slate-400" data-i18n="dashboard.externalRH">ความชื้นภายนอก:</span><span id="humidity-data" class="ml-auto font-semibold text-slate-300">...</span></li>
+                        <li class="flex items-center"><i data-lucide="wind" class="w-5 h-5 mr-3 text-slate-400"></i><span class="text-slate-400" data-i18n="dashboard.windSpeed">ความเร็วลม:</span><span id="wind-data" class="ml-auto font-semibold text-slate-300">...</span></li>
+                        <li class="flex items-center"><i data-lucide="compass" class="w-5 h-5 mr-3 text-purple-400"></i><span class="text-slate-400" data-i18n="dashboard.windDir">ทิศทางลม:</span><span id="wind-dir-data" class="ml-auto font-semibold text-slate-300">...</span></li>
+                        <li class="flex items-center"><i data-lucide="sun" class="w-5 h-5 mr-3 text-yellow-400"></i><span class="text-slate-400" data-i18n="dashboard.weather">สภาพอากาศ:</span><span id="weather-status" class="ml-auto font-semibold text-slate-300">...</span></li>
+                    </ul>
+                </article>
+
+                <!-- Memory Status -->
+                <article class="card p-4 md:p-6 lg:col-span-1 xl:col-span-1">
+                    <h2 class="text-xl font-bold mb-4 text-white" data-i18n="dashboard.memoryStatus">สถานะหน่วยความจำ</h2>
+                    <div class="w-full bg-slate-700 rounded-full h-4 mb-2">
+                        <div id="memory-bar" class="bg-purple-500 h-4 rounded-full transition-all duration-300" style="width: 45%"></div>
+                    </div>
+                    <div class="flex justify-between text-sm text-slate-400 mt-1 px-1">
+                        <span id="memory-usage-text">45% (7.2 GB)</span>
+                        <span id="memory-total-text">16 GB</span>
+                    </div>
+                    <ul class="space-y-2 text-base mt-4">
+                        <li class="flex justify-between"><span class="text-slate-400 flex items-center"><i data-lucide="database" class="w-4 h-4 mr-2"></i><span data-i18n="dashboard.memoryRetention">เก็บข้อมูลสูงสุด:</span></span><span class="font-semibold text-slate-300" data-i18n="dashboard.memoryYears">3 ปี</span></li>
+                        <li class="flex justify-between"><span class="text-slate-400 flex items-center"><i data-lucide="hard-drive" class="w-4 h-4 mr-2"></i><span data-i18n="dashboard.memoryState">สถานะ:</span></span><span id="memory-status-text" class="font-semibold text-green-400" data-i18n="dashboard.memoryNormal">ปกติ</span></li>
+                    </ul>
+                </article>
+
+                <!-- AREA 5: Alarm History & Audit Trail Table -->
+                <article class="card p-4 md:p-6 lg:col-span-3 xl:col-span-4">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
+                        <h2 class="text-xl font-bold text-white flex items-center">
+                            <i data-lucide="bell-ring" class="w-5 h-5 mr-2 text-red-400"></i>
+                            <span data-i18n="logs.title">ประวัติแจ้งเตือนและบันทึกการควบคุม (Alarm & Audit Log)</span>
+                        </h2>
+                        <div class="flex gap-2" id="log-filter-controls">
+                            <button class="log-filter-btn bg-purple-600 text-white text-xs px-3 py-1.5 rounded-md" data-filter="all" data-i18n="logs.all">ทั้งหมด</button>
+                            <button class="log-filter-btn bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-md" data-filter="alarm" data-i18n="logs.alarms">แจ้งเตือน (Alarms)</button>
+                            <button class="log-filter-btn bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-md" data-filter="audit" data-i18n="logs.audit">การควบคุม (Audit)</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-slate-300">
+                            <thead class="text-xs text-slate-400 uppercase bg-slate-900/70 border-b border-slate-700">
+                                <tr>
+                                    <th class="px-4 py-3" data-i18n="logs.colTime">เวลา</th>
+                                    <th class="px-4 py-3" data-i18n="logs.colType">ประเภท</th>
+                                    <th class="px-4 py-3" data-i18n="logs.colMessage">รายละเอียด</th>
+                                    <th class="px-4 py-3" data-i18n="logs.colSeverity">ระดับ</th>
+                                    <th class="px-4 py-3 text-right" data-i18n="logs.colAction">สถานะ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alarm-log-tbody" class="divide-y divide-slate-700/60">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center text-xs text-slate-500 mt-12 border-t border-slate-700 pt-4">
+        <p>Copyright © 2025, <span class="farm-name-display">Odor System KSP</span>. All rights reserved.</p>
+        <p>Designed by: Mr.Nawapol Somyanontanagul (nawapol.som@kspthailand.com)</p>
+    </footer>
+
+    <script>
+        // --- 1. Constants & Translations ---
+        const TOAST_COOLDOWN = 45000;
+        const MAX_DATA_POINTS = 60;
+        const FARM_NAME_KEY = 'ksp_farmName';
+        const BARNS_DATA_KEY = 'ksp_barnsData';
+        const FARM_LOCATION_KEY = 'ksp_mainFarmLocation';
+        const SENSITIVE_LOCATION_KEY = 'ksp_sensitiveLocation';
+        const SETTINGS_KEY = 'ksp_setpoints_v3';
+        const storage = window.sessionStorage;
+        const MAP_API_KEY = "0kPiyyZjT3YiSs2W3wlL";
+
+        const translations = {
+            th: {
+                companyName: 'บริษัท เค.เอส.พี. อุปกรณ์ จำกัด',
+                farmOverviewTitle: 'ภาพรวมฟาร์ม',
+                farmOverviewSubtitle: 'สรุปสถานะโรงเรือนทั้งหมด',
+                farmNameLabel: 'ชื่อฟาร์ม:',
+                lastUpdated: 'อัปเดตล่าสุด',
+                barnStatusTitle: 'สถานะโรงเรือน',
+                'barnStatus.addBarn': 'เพิ่มโรงเรือน',
+                'barnStatus.removeBarn': 'ลบโรงเรือน',
+                farmMapTitle: 'แผนที่ฟาร์ม & ทิศทางกลุ่มกลิ่น (Wind Plume)',
+                mapSettingsTitle: 'อัปเดตตำแหน่ง',
+                mapSettingsButton: 'อัปเดตแผนที่',
+                mapLoading: 'กำลังโหลดแผนที่...',
+                mapCenterLabel: 'ตำแหน่งฟาร์ม (Map Center)',
+                sensitiveZoneLabel: 'พื้นที่อ่อนไหว / ชุมชน (Sensitive Zone)',
+                'barnStatus.odorLevel': 'ระดับกลิ่น:',
+                'barnStatus.pressure': 'ΔP Filter:',
+                'barnStatus.viewDetails': 'ดูรายละเอียด',
+                'status.online': 'ออนไลน์',
+                'status.offline': 'ออฟไลน์',
+                'status.normal': 'ปกติ',
+                'status.warning': 'เฝ้าระวัง',
+                'status.criticalOdor': 'วิกฤตกลิ่น',
+                'status.cloggedFilter': 'แผงกรองตัน',
+                'dashboard.backButton': 'กลับไปหน้าภาพรวมฟาร์ม',
+                'dashboard.title': 'AI Dashboard',
+                'dashboard.detailStatus': 'สถานะโดยละเอียด',
+                'dashboard.modeAI': 'โหมด: AI (AI-MODE)',
+                'dashboard.modeManual': 'โหมด: ควบคุมเอง (MANUAL)',
+                'dashboard.chartTitle': 'กราฟวิเคราะห์แนวโน้ม (Inlet / Outlet Odor & AI Prediction)',
+                'dashboard.envChartHealthTitle': 'กราฟสุขภาพระบบ (ΔP)',
+                'dashboard.envChartInternalTitle': 'กราฟสภาพแวดล้อมภายใน',
+                'dashboard.reportTitle': 'รายงาน (Report)',
+                'dashboard.reportDaily': 'รายวัน',
+                'dashboard.reportWeekly': 'รายสัปดาห์',
+                'dashboard.reportMonthly': 'รายเดือน',
+                'dashboard.reportYearly': 'รายปี',
+                'dashboard.reportChartOdorTitle': 'รายงาน (กลิ่น & แรงดัน)',
+                'dashboard.reportChartEffTitle': 'รายงานประสิทธิภาพระบบ (การใช้งาน)',
+                'dashboard.systemStatus': 'สถานะระบบ',
+                'dashboard.systemNominal': 'System Nominal',
+                'dashboard.pumpControl': 'การควบคุมปั๊ม',
+                'dashboard.pumpStatus': 'สถานะปั๊ม:',
+                'dashboard.pumpMode': 'โหมดทำงาน:',
+                'dashboard.aiMode': 'AI Mode (Auto)',
+                'dashboard.pumpOn': 'เปิดปั๊ม (ON)',
+                'dashboard.pumpOff': 'ปิดปั๊ม (OFF)',
+                'dashboard.filterStatus': 'สถานะระบบกรองกลิ่น',
+                'dashboard.filterPressureFilter': 'ΔP ห้องกรอง:',
+                'dashboard.filterPressureHouse': 'ΔP ในโรงเรือน:',
+                'dashboard.boosterFanStatus': 'Booster Fans:',
+                'dashboard.filter.clean': 'ปกติ (Clean)',
+                'dashboard.filter.dirty': 'เริ่มตัน (Dirty)',
+                'dashboard.filter.clogged': 'อุดตัน (Clogged)',
+                'dashboard.internalStatus': 'สถานะภายในโรงเรือน',
+                'dashboard.internalOdor': 'กลิ่นภายใน (Inlet):',
+                'dashboard.internalTemp': 'อุณหภูมิภายใน:',
+                'dashboard.internalRH': 'ความชื้นภายใน:',
+                'dashboard.fansRunning': 'Tunnel Fans:',
+                'dashboard.airSpeed': 'ความเร็วลม:',
+                'dashboard.aiInsights': 'AI: ข้อมูลเชิงพฤติกรรม (Insights)',
+                'dashboard.feeding': 'การให้อาหาร:',
+                'dashboard.lighting': 'ช่วงแสง:',
+                'dashboard.watering': 'การดื่มน้ำ:',
+                'dashboard.externalFactors': 'ปัจจัยสภาพแวดล้อม (ภายนอก)',
+                'dashboard.externalTemp': 'อุณหภูมิภายนอก:',
+                'dashboard.externalRH': 'ความชื้นภายนอก:',
+                'dashboard.windSpeed': 'ความเร็วลม:',
+                'dashboard.windDir': 'ทิศทางลม:',
+                'dashboard.weather': 'สภาพอากาศ:',
+                'dashboard.memoryStatus': 'สถานะหน่วยความจำ',
+                'dashboard.memoryRetention': 'เก็บข้อมูลสูงสุด:',
+                'dashboard.memoryYears': '3 ปี',
+                'dashboard.memoryState': 'สถานะ:',
+                'dashboard.memoryNormal': 'ปกติ',
+                'dashboard.efficiencyTitle': 'ต้นทุน & ประสิทธิภาพ',
+                'dashboard.efficiencySolution': 'การใช้สาร:',
+                'dashboard.efficiencyWater': 'การใช้น้ำ:',
+                'dashboard.efficiencyPower': 'การใช้พลังงาน:',
+                'dashboard.airQualityTitle': 'คุณภาพอากาศ & มลพิษ (Outlet)',
+                'dashboard.nh3': 'แอมโมเนีย (NH3)',
+                'dashboard.h2s': 'ก๊าซไข่เน่า (H2S)',
+                'dashboard.tvoc': 'สารระเหย (TVOC)',
+                'dashboard.pm25': 'ฝุ่น PM2.5',
+                'eff.title': 'ประสิทธิภาพการบำบัดกลิ่น (Inlet vs Outlet)',
+                'eff.subtitle': 'เปรียบเทียบค่าก่อนเข้าแผงกรอง และหลังออกจากห้องกรอง',
+                'eff.removalRate': 'อัตราการบำบัดกลิ่น',
+                'eff.inletOdor': 'กลิ่นก่อนเข้า (Inlet)',
+                'eff.outletOdor': 'กลิ่นหลังกรอง (Outlet)',
+                'eff.inletNh3': 'NH3 ก่อนเข้า',
+                'eff.outletNh3': 'NH3 หลังกรอง',
+                'scrubber.title': 'สุขภาพระบบน้ำและหัวฉีด (Scrubber Health)',
+                'scrubber.ph': 'ค่า pH น้ำหมุนเวียน',
+                'scrubber.ec': 'ค่า EC / ตะกอน',
+                'scrubber.tank': 'ระดับน้ำ / น้ำยา',
+                'scrubber.flow': 'อัตราไหล / แรงดันท่อ',
+                'cost.estDaily': 'ต้นทุนประเมิน/วัน:',
+                'pm.title': 'การบำรุงรักษาเชิงพยากรณ์ (Predictive Maintenance)',
+                'pm.filterRul': 'อายุแผงกรองคงเหลือ (Filter RUL)',
+                'pm.runningHours': 'ชั่วโมงการทำงานสะสม (Running Hours)',
+                'sensor.title': 'สุขภาพเซ็นเซอร์และรอบสอบเทียบ (Sensor Health)',
+                'report.exportCsv': 'Export CSV',
+                'logs.title': 'ประวัติแจ้งเตือนและบันทึกการควบคุม (Alarm & Audit Log)',
+                'logs.all': 'ทั้งหมด',
+                'logs.alarms': 'แจ้งเตือน (Alarms)',
+                'logs.audit': 'การควบคุม (Audit)',
+                'logs.colTime': 'เวลา',
+                'logs.colType': 'ประเภท',
+                'logs.colMessage': 'รายละเอียด',
+                'logs.colSeverity': 'ระดับ',
+                'logs.colAction': 'สถานะ',
+                'settings.button': 'ตั้งค่าเกณฑ์ (Setpoints)',
+                'settings.title': 'ตั้งค่าเกณฑ์แจ้งเตือนและต้นทุน (Setpoints)',
+                'settings.odorCrit': 'เกณฑ์กลิ่นวิกฤต (D/T)',
+                'settings.dpClogged': 'เกณฑ์แผงกรองตัน (ΔP Pa)',
+                'settings.nh3Alert': 'เกณฑ์แอมโมเนียเตือน (NH3 ppm)',
+                'settings.tankMin': 'ระดับน้ำขั้นต่ำตัดปั๊ม (%)',
+                'settings.costSolution': 'ค่าน้ำยาดับกลิ่น (บาท/ลิตร)',
+                'settings.costPower': 'ค่าไฟฟ้า (บาท/หน่วย kWh)',
+                'settings.webhookLabel': 'Webhook แจ้งเตือน (LINE OA / Telegram URL)',
+                'settings.testWebhook': 'ทดสอบ',
+                'settings.cancel': 'ยกเลิก',
+                'settings.save': 'บันทึกการตั้งค่า',
+                'ai.insight.normal': 'AI: ระบบกรองกลิ่นทำงานปกติ ประสิทธิภาพอยู่ในเกณฑ์ดี',
+                'ai.insight.feeding': 'AI คาดการณ์: กลิ่นจะสูงขึ้นหลังการให้อาหาร เตรียมเพิ่มรอบปั๊ม',
+                'ai.insight.clogged': 'AI แนะนำ: ΔP Filter สูง! แผงกรองอุดตัน โปรดวางแผนล้าง',
+                'ai.insight.heatStress': 'AI แจ้งเตือน: อุณหภูมิสูงเกินพิกัด! เสี่ยง Heat Stress',
+                'ai.insight.wetLitter': 'AI แจ้งเตือน: ความชื้นสูงผิดปกติ! ระวังพื้นแฉะและแอมโมเนีย',
+                'ai.insight.dryRun': 'AI ตัดปั๊มอัตโนมัติ: ระดับน้ำในถังต่ำกว่าเกณฑ์ (Dry-Run Protection)',
+                'toast.criticalTitle': 'แจ้งเตือนวิกฤต',
+                'toast.cloggedMessage': 'แผงกรองอุดตัน เกินเกณฑ์ที่ตั้งไว้!',
+                'toast.odorMessage': 'พบค่ากลิ่นหลังกรองเกินเกณฑ์วิกฤต!',
+                'toast.networkTitle': 'สถานะเครือข่าย',
+                'toast.networkOnline': 'การเชื่อมต่อกลับมาออนไลน์',
+                'toast.networkOffline': 'การเชื่อมต่อออฟไลน์',
+                'feeding.normal': 'ปกติ',
+                'feeding.active': 'เพิ่งให้อาหาร (Active)',
+                'lighting.day': 'สว่าง (Day)',
+                'lighting.dark': 'มืด (Dark)',
+                'watering.normal': 'ปกติ (Normal)',
+                'watering.high': 'ดื่มน้ำสูง (High)',
+                'weather.cloudy': 'มีเมฆ',
+                'weather.sunny': 'แดดจัด',
+                'chart.inletOdor': 'กลิ่นก่อนเข้า (Inlet)',
+                'chart.outletOdor': 'กลิ่นหลังกรอง (Outlet)',
+                'chart.predicted': 'AI คาดการณ์ (Predicted)',
+                'chart.pump': 'ปั๊มทำงาน (Pump)',
+                'chart.pressureFilter': 'ΔP ห้องกรอง',
+                'chart.pressureHouse': 'ΔP ในโรงเรือน',
+                'chart.internalOdor': 'กลิ่นภายใน (x10 D/T)',
+                'chart.temp': 'อุณหภูมิ (°C)',
+                'chart.rh': 'ความชื้น (%RH)',
+                'chart.reportOdor': 'กลิ่นเฉลี่ย (Odor Avg)',
+                'chart.reportPressure': 'แรงดันเฉลี่ย (Pressure Avg)',
+                'chart.reportSolution': 'สาร (L)',
+                'chart.reportPower': 'ไฟ (kWh)',
+                'nav.simLabel': '🧪 จำลอง:',
+                'nav.simNormal': '🟢 ปกติ (Normal Operation)',
+                'nav.simFeeding': '🟡 ช่วงให้อาหาร / กลิ่นสูง (Feeding Peak)',
+                'nav.simClogged': '🔴 แผงกรองตัน (Clogged Filter ΔP สูง)',
+                'nav.simTankLow': '🟠 น้ำยาต่ำ / ตัดปั๊ม (Low Tank / Dry-Run)',
+                'nav.simPhEc': '🟣 น้ำหมุนเวียนเสื่อม (pH สูง / EC > 2,500)',
+                'nav.simWind': '💨 ลมพัดเข้าชุมชน (Community Downwind)',
+                'nav.simNozzle': '🛠️ หัวฉีดอุดตัน (P สูง / Flow ต่ำ)',
+                'nav.simSensor': '📡 เซนเซอร์ pH/NH₃ ครบกำหนดสอบเทียบ',
+                'nav.maint': 'ซ่อมบำรุง',
+                'nav.home': '← เมนูหลัก'
+            },
+            en: {
+                companyName: 'K.S.P. Equipment Co.,Ltd.',
+                farmOverviewTitle: 'Farm Overview',
+                farmOverviewSubtitle: 'Summary of all barn statuses',
+                farmNameLabel: 'Farm Name:',
+                lastUpdated: 'Last Updated',
+                barnStatusTitle: 'Barn Status',
+                'barnStatus.addBarn': 'Add Barn',
+                'barnStatus.removeBarn': 'Remove Barn',
+                farmMapTitle: 'Farm Map & Wind Plume Dispersion',
+                mapSettingsTitle: 'Map Settings',
+                mapSettingsButton: 'Update Map',
+                mapLoading: 'Loading map...',
+                mapCenterLabel: 'Farm Location (Map Center)',
+                sensitiveZoneLabel: 'Sensitive Zone / Community',
+                'barnStatus.odorLevel': 'Odor Level:',
+                'barnStatus.pressure': 'ΔP Filter:',
+                'barnStatus.viewDetails': 'View Details',
+                'status.online': 'Online',
+                'status.offline': 'Offline',
+                'status.normal': 'Normal',
+                'status.warning': 'Warning',
+                'status.criticalOdor': 'Odor Critical',
+                'status.cloggedFilter': 'Filter Clogged',
+                'dashboard.backButton': 'Back to Farm Overview',
+                'dashboard.title': 'AI Dashboard',
+                'dashboard.detailStatus': 'Detailed Status',
+                'dashboard.modeAI': 'Mode: AI (AI-MODE)',
+                'dashboard.modeManual': 'Mode: MANUAL',
+                'dashboard.chartTitle': 'Trend Analysis (Inlet / Outlet Odor & AI Prediction)',
+                'dashboard.envChartHealthTitle': 'System Health Chart (ΔP)',
+                'dashboard.envChartInternalTitle': 'Internal Environment Chart',
+                'dashboard.reportTitle': 'Report',
+                'dashboard.reportDaily': 'Daily',
+                'dashboard.reportWeekly': 'Weekly',
+                'dashboard.reportMonthly': 'Monthly',
+                'dashboard.reportYearly': 'Yearly',
+                'dashboard.reportChartOdorTitle': 'Report (Odor & Pressure)',
+                'dashboard.reportChartEffTitle': 'System Efficiency Report (Usage)',
+                'dashboard.systemStatus': 'System Status',
+                'dashboard.systemNominal': 'System Nominal',
+                'dashboard.pumpControl': 'Pump Control',
+                'dashboard.pumpStatus': 'Pump Status:',
+                'dashboard.pumpMode': 'Mode:',
+                'dashboard.aiMode': 'AI Mode (Auto)',
+                'dashboard.pumpOn': 'Pump ON',
+                'dashboard.pumpOff': 'Pump OFF',
+                'dashboard.filterStatus': 'Odor Filter Status',
+                'dashboard.filterPressureFilter': 'Filter Pressure:',
+                'dashboard.filterPressureHouse': 'House Pressure:',
+                'dashboard.boosterFanStatus': 'Booster Fans:',
+                'dashboard.filter.clean': 'Normal (Clean)',
+                'dashboard.filter.dirty': 'Dirty',
+                'dashboard.filter.clogged': 'Clogged',
+                'dashboard.internalStatus': 'Internal Barn Status',
+                'dashboard.internalOdor': 'Internal Odor (Inlet):',
+                'dashboard.internalTemp': 'Internal Temp:',
+                'dashboard.internalRH': 'Internal RH:',
+                'dashboard.fansRunning': 'Tunnel Fans:',
+                'dashboard.airSpeed': 'Air Speed:',
+                'dashboard.aiInsights': 'AI: Behavioral Insights',
+                'dashboard.feeding': 'Feeding:',
+                'dashboard.lighting': 'Lighting:',
+                'dashboard.watering': 'Watering:',
+                'dashboard.externalFactors': 'Environmental Factors (External)',
+                'dashboard.externalTemp': 'External Temp:',
+                'dashboard.externalRH': 'External RH:',
+                'dashboard.windSpeed': 'Wind Speed:',
+                'dashboard.windDir': 'Wind Dir:',
+                'dashboard.weather': 'Weather:',
+                'dashboard.memoryStatus': 'Memory Status',
+                'dashboard.memoryRetention': 'Max Retention:',
+                'dashboard.memoryYears': '3 Years',
+                'dashboard.memoryState': 'State:',
+                'dashboard.memoryNormal': 'Normal',
+                'dashboard.efficiencyTitle': 'Cost & Efficiency',
+                'dashboard.efficiencySolution': 'Solution Usage:',
+                'dashboard.efficiencyWater': 'Water Usage:',
+                'dashboard.efficiencyPower': 'Power Usage:',
+                'dashboard.airQualityTitle': 'Air Quality & Pollutants (Outlet)',
+                'dashboard.nh3': 'Ammonia (NH3)',
+                'dashboard.h2s': 'Hydrogen Sulfide (H2S)',
+                'dashboard.tvoc': 'TVOC',
+                'dashboard.pm25': 'PM2.5',
+                'eff.title': 'Odor Removal Efficiency (Inlet vs Outlet)',
+                'eff.subtitle': 'Real-time comparison before & after odor scrubber',
+                'eff.removalRate': 'Removal Efficiency',
+                'eff.inletOdor': 'Inlet Odor',
+                'eff.outletOdor': 'Outlet Odor',
+                'eff.inletNh3': 'Inlet NH3',
+                'eff.outletNh3': 'Outlet NH3',
+                'scrubber.title': 'Scrubber & Hydraulic Health',
+                'scrubber.ph': 'Recirculating Water pH',
+                'scrubber.ec': 'EC / Solids',
+                'scrubber.tank': 'Tank Level',
+                'scrubber.flow': 'Flow / Line Press.',
+                'cost.estDaily': 'Est. Daily Cost:',
+                'pm.title': 'Predictive Maintenance (PM)',
+                'pm.filterRul': 'Filter Remaining Useful Life (RUL)',
+                'pm.runningHours': 'Equipment Running Hours',
+                'sensor.title': 'Sensor Health & Calibration',
+                'report.exportCsv': 'Export CSV',
+                'logs.title': 'Alarm History & Audit Trail',
+                'logs.all': 'All',
+                'logs.alarms': 'Alarms',
+                'logs.audit': 'Audit',
+                'logs.colTime': 'Time',
+                'logs.colType': 'Category',
+                'logs.colMessage': 'Details',
+                'logs.colSeverity': 'Severity',
+                'logs.colAction': 'Status',
+                'settings.button': 'Setpoints',
+                'settings.title': 'Thresholds & Cost Setpoints',
+                'settings.odorCrit': 'Critical Odor Threshold (D/T)',
+                'settings.dpClogged': 'Filter Clogged Threshold (ΔP Pa)',
+                'settings.nh3Alert': 'NH3 Alert Threshold (ppm)',
+                'settings.tankMin': 'Tank Min Level Dry-Run Cutoff (%)',
+                'settings.costSolution': 'Solution Cost (THB/L)',
+                'settings.costPower': 'Electricity Rate (THB/kWh)',
+                'settings.webhookLabel': 'Alert Webhook (LINE OA / Telegram URL)',
+                'settings.testWebhook': 'Test',
+                'settings.cancel': 'Cancel',
+                'settings.save': 'Save Setpoints',
+                'ai.insight.normal': 'AI: Odor scrubber operating nominally with high efficiency.',
+                'ai.insight.feeding': 'AI Predicts: Odor spike likely after feeding, pre-staging pump.',
+                'ai.insight.clogged': 'AI Recommends: High ΔP Filter! Schedule filter wash soon.',
+                'ai.insight.heatStress': 'AI Alert: High Temp! Risk of Heat Stress.',
+                'ai.insight.wetLitter': 'AI Alert: High Humidity! Risk of Wet Litter & Ammonia.',
+                'ai.insight.dryRun': 'AI Dry-Run Cutoff: Tank level below minimum threshold!',
+                'toast.criticalTitle': 'Critical Alert',
+                'toast.cloggedMessage': 'Filter Clogged above setpoint!',
+                'toast.odorMessage': 'Outlet Odor exceeded critical setpoint!',
+                'toast.networkTitle': 'Network Status',
+                'toast.networkOnline': 'Connection is back online.',
+                'toast.networkOffline': 'Connection is offline.',
+                'feeding.normal': 'Normal',
+                'feeding.active': 'Feeding (Active)',
+                'lighting.day': 'Daytime',
+                'lighting.dark': 'Dark',
+                'watering.normal': 'Normal',
+                'watering.high': 'High',
+                'weather.cloudy': 'Cloudy',
+                'weather.sunny': 'Sunny',
+                'chart.inletOdor': 'Inlet Odor',
+                'chart.outletOdor': 'Outlet Odor',
+                'chart.predicted': 'AI (Predicted)',
+                'chart.pump': 'Pump (Active)',
+                'chart.pressureFilter': 'Filter Pressure',
+                'chart.pressureHouse': 'House Pressure',
+                'chart.internalOdor': 'Internal Odor (x10 D/T)',
+                'chart.temp': 'Temperature (°C)',
+                'chart.rh': 'Humidity (%RH)',
+                'chart.reportOdor': 'Odor Avg',
+                'chart.reportPressure': 'Pressure Avg',
+                'chart.reportSolution': 'Solution (L)',
+                'chart.reportPower': 'Power (kWh)',
+                'nav.simLabel': '🧪 Sim:',
+                'nav.simNormal': '🟢 Normal Operation',
+                'nav.simFeeding': '🟡 Feeding Peak (High Odor)',
+                'nav.simClogged': '🔴 Clogged Filter (High ΔP)',
+                'nav.simTankLow': '🟠 Low Tank / Dry-Run Cutout',
+                'nav.simPhEc': '🟣 Circulating Water Drift (High pH/EC)',
+                'nav.simWind': '💨 Community Downwind Plume',
+                'nav.simNozzle': '🛠️ Nozzle Clogged (High P / Low Flow)',
+                'nav.simSensor': '📡 pH/NH₃ Sensor Calibration Due',
+                'nav.maint': 'Maintenance',
+                'nav.home': '← Main Menu'
+            }
+        };
+
+        // --- 2. State Management ---
+        const appState = {
+            currentLang: (() => {
+                try {
+                    const l = localStorage.getItem('ksp_odor_lang') || localStorage.getItem('sp_lang') || 'th';
+                    return l === 'th' ? 'th' : 'en';
+                } catch (e) { return 'th'; }
+            })(),
+            farmName: 'Odor System KSP',
+            barnsData: [],
+            mainFarmLocation: [16.02874, 101.07085],
+            sensitiveLocation: [16.03080, 101.07320],
+            windState: { deg: 45, speed: 7.2 },
+            settings: {
+                odorCritical: 4.0,
+                dpClogged: 70,
+                nh3Alert: 20,
+                tankMin: 20,
+                costSolution: 85,
+                costPower: 4.5,
+                webhookUrl: ''
+            },
+            logs: [
+                { id: 1, time: '08:15:10', type: 'audit', message: 'System initialized in AI-MODE', severity: 'info', ack: true },
+                { id: 2, time: '08:22:45', type: 'alarm', message: 'Barn 3 Filter ΔP reached 75 Pa (Clogged warning)', severity: 'warning', ack: false }
+            ],
+            logFilter: 'all',
+            dashboard: {
+                isManualMode: false,
+                isPumpOn: false,
+                currentInletOdor: 4.2,
+                currentOutletOdor: 1.4,
+                currentStaticPressure: 42,
+                currentHousePressure: 35,
+                waterPH: 6.8,
+                waterEC: 1450,
+                tankLevel: 78,
+                runningHours: { pump: 412.5, tunnel: 1284.2, booster: 398.0 },
+                currentReportRange: 'daily',
+                lastClCloggedToastTime: 0,
+                lastOdorToastTime: 0
+            },
+            chartInstances: {
+                overviewInterval: null,
+                dashboardInterval: null,
+                mapInstance: null,
+                barnMarkers: [],
+                mainMarker: null,
+                sensitiveMarker: null,
+                plumeLayer: null,
+                avgLabelControl: null,
+                odorChart: null,
+                systemHealthChart: null,
+                internalEnvChart: null,
+                reportChartOdor: null,
+                reportChartEfficiency: null
+            }
+        };
+
+        const DEFAULT_BARNS = [
+            { id: 1, displayName: { th: 'เล้า 1', en: 'Barn 1' }, fullName: { th: 'เล้า 1 (ระบบ Bio)', en: 'Barn 1 (Bio System)' }, odor: 2.4, pressure: 32, housePressure: 35, pump: false, status: 'Normal', lat: 16.0295, lng: 101.0705, isOnline: true },
+            { id: 2, displayName: { th: 'เล้า 2', en: 'Barn 2' }, fullName: { th: 'เล้า 2 (ระบบ KSP)', en: 'Barn 2 (KSP System)' }, odor: 3.8, pressure: 55, housePressure: 34, pump: true, status: 'Warning', lat: 16.0290, lng: 101.0706, isOnline: true },
+            { id: 3, displayName: { th: 'เล้า 3', en: 'Barn 3' }, fullName: { th: 'เล้า 3 (ระบบ Bio)', en: 'Barn 3 (Bio System)' }, odor: 3.4, pressure: 75, housePressure: 36, pump: true, status: 'Predictive', lat: 16.0285, lng: 101.0707, isOnline: true },
+            { id: 4, displayName: { th: 'เล้า 4', en: 'Barn 4' }, fullName: { th: 'เล้า 4 (ระบบ Carbon)', en: 'Barn 4 (Carbon System)' }, odor: 1.9, pressure: 28, housePressure: 35, pump: false, status: 'Normal', lat: 16.0280, lng: 101.0708, isOnline: true },
+            { id: 5, displayName: { th: 'เล้า 5', en: 'Barn 5' }, fullName: { th: 'เล้า 5 (ระบบ KSP)', en: 'Barn 5 (KSP System)' }, odor: 3.6, pressure: 60, housePressure: 34, pump: true, status: 'Warning', lat: 16.0275, lng: 101.0709, isOnline: true },
+            { id: 6, displayName: { th: 'เล้า 6', en: 'Barn 6' }, fullName: { th: 'เล้า 6 (ระบบ Bio)', en: 'Barn 6 (Bio System)' }, odor: 2.2, pressure: 35, housePressure: 35, pump: false, status: 'Normal', lat: 16.0270, lng: 101.0710, isOnline: true }
+        ];
+
+        // --- 3. Utilities: Toast, Modal, Logs ---
+        function showToast(titleKey, messageKey, iconName, type) {
+            try {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const title = translations[appState.currentLang][titleKey] || titleKey;
+                const message = translations[appState.currentLang][messageKey] || messageKey;
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.innerHTML = `<i data-lucide="${iconName}" class="toast-icon ${type}"></i><div class="toast-content"><h4>${title}</h4><p>${message}</p></div>`;
+                container.prepend(toast);
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                setTimeout(() => toast.classList.add('show'), 10);
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    toast.classList.add('hide');
+                    setTimeout(() => toast.remove(), 500);
+                }, 5000);
+            } catch (error) {
+                console.error('TOAST_ERROR:', error.message);
+            }
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('custom-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const btnConfirm = document.getElementById('modal-confirm');
+            const btnCancel = document.getElementById('modal-cancel');
+            if (!modal) return;
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+
+            const newConfirm = btnConfirm.cloneNode(true);
+            btnConfirm.parentNode.replaceChild(newConfirm, btnConfirm);
+            const newCancel = btnCancel.cloneNode(true);
+            btnCancel.parentNode.replaceChild(newCancel, btnCancel);
+
+            newConfirm.addEventListener('click', () => { onConfirm(); modal.classList.remove('active'); });
+            newCancel.addEventListener('click', () => { modal.classList.remove('active'); });
+            modal.classList.add('active');
+        }
+
+        function addLogEntry(type, message, severity = 'info') {
+            const now = new Date();
+            appState.logs.unshift({
+                id: Date.now() + Math.random(),
+                time: now.toLocaleTimeString('th-TH'),
+                type,
+                message,
+                severity,
+                ack: type === 'audit'
+            });
+            if (appState.logs.length > 30) appState.logs.pop();
+            renderAlarmLogs();
+        }
+
+        function acknowledgeLog(id) {
+            const item = appState.logs.find(l => l.id === id);
+            if (item) {
+                item.ack = true;
+                renderAlarmLogs();
+            }
+        }
+
+        function renderAlarmLogs() {
+            const tbody = document.getElementById('alarm-log-tbody');
+            if (!tbody) return;
+            const filtered = appState.logs.filter(l => appState.logFilter === 'all' || l.type === appState.logFilter);
+
+            tbody.innerHTML = filtered.map(log => {
+                const sevColor = log.severity === 'critical'
+                    ? 'bg-red-900/50 text-red-300 border-red-700'
+                    : (log.severity === 'warning' ? 'bg-amber-900/50 text-amber-300 border-amber-700' : 'bg-sky-900/50 text-sky-300 border-sky-700');
+                const typeBadge = log.type === 'alarm' ? 'ALARM' : 'AUDIT';
+                const actionHtml = log.ack
+                    ? `<span class="text-xs text-slate-500">Acknowledged</span>`
+                    : `<button onclick="acknowledgeLog(${log.id})" class="text-xs bg-slate-700 hover:bg-purple-600 text-white px-2.5 py-1 rounded transition-colors">Ack</button>`;
+
+                return `
+                    <tr class="hover:bg-slate-800/60">
+                        <td class="px-4 py-2.5 font-mono text-xs text-slate-400">${log.time}</td>
+                        <td class="px-4 py-2.5 font-semibold text-xs">${typeBadge}</td>
+                        <td class="px-4 py-2.5">${log.message}</td>
+                        <td class="px-4 py-2.5"><span class="text-xs px-2 py-0.5 rounded-full border ${sevColor} uppercase">${log.severity}</span></td>
+                        <td class="px-4 py-2.5 text-right">${actionHtml}</td>
+                    </tr>`;
+            }).join('');
+        }
+
+        // --- 4. Storage Helpers ---
+        function loadDataFromStorage() {
+            try {
+                const storedName = storage.getItem(FARM_NAME_KEY);
+                if (storedName) appState.farmName = storedName;
+
+                const storedBarns = storage.getItem(BARNS_DATA_KEY);
+                if (storedBarns) {
+                    appState.barnsData = JSON.parse(storedBarns);
+                    appState.barnsData.forEach(barn => { barn.id = Number(barn.id); });
+                } else {
+                    appState.barnsData = DEFAULT_BARNS.map(b => ({ ...b }));
+                }
+
+                const storedLocation = storage.getItem(FARM_LOCATION_KEY);
+                if (storedLocation) appState.mainFarmLocation = JSON.parse(storedLocation);
+
+                const storedSensitive = storage.getItem(SENSITIVE_LOCATION_KEY);
+                if (storedSensitive) appState.sensitiveLocation = JSON.parse(storedSensitive);
+
+                const storedSettings = storage.getItem(SETTINGS_KEY);
+                if (storedSettings) appState.settings = { ...appState.settings, ...JSON.parse(storedSettings) };
+            } catch (e) {
+                console.error('STORAGE_LOAD_ERROR:', e);
+                appState.barnsData = DEFAULT_BARNS.map(b => ({ ...b }));
+            }
+        }
+
+        function saveDataToStorage() {
+            try {
+                storage.setItem(FARM_NAME_KEY, appState.farmName);
+                storage.setItem(BARNS_DATA_KEY, JSON.stringify(appState.barnsData));
+                storage.setItem(FARM_LOCATION_KEY, JSON.stringify(appState.mainFarmLocation));
+                storage.setItem(SENSITIVE_LOCATION_KEY, JSON.stringify(appState.sensitiveLocation));
+                storage.setItem(SETTINGS_KEY, JSON.stringify(appState.settings));
+            } catch (e) {
+                console.error('STORAGE_SAVE_ERROR:', e);
+            }
+        }
+
+        // --- 5. Network, Language & Chart Cleanup ---
+        function updateNetworkStatus(isInitialLoad = false) {
+            const isOnline = navigator.onLine;
+            const statusKey = isOnline ? 'status.online' : 'status.offline';
+            const colorClass = isOnline ? 'green' : 'red';
+            if (!isInitialLoad) {
+                showToast('toast.networkTitle', isOnline ? 'toast.networkOnline' : 'toast.networkOffline', isOnline ? 'wifi' : 'wifi-off', isOnline ? 'online' : 'offline');
+            }
+            document.querySelectorAll('.network-dot').forEach(dot => {
+                dot.className = `network-dot w-3 h-3 bg-${colorClass}-500 rounded-full`;
+            });
+            document.querySelectorAll('.network-text').forEach(text => {
+                text.className = `network-text text-sm font-semibold text-${colorClass}-400`;
+                text.setAttribute('data-i18n', statusKey);
+                text.textContent = translations[appState.currentLang][statusKey];
+            });
+        }
+
+        function destroyChartInstances() {
+            ['odorChart', 'systemHealthChart', 'internalEnvChart', 'reportChartOdor', 'reportChartEfficiency'].forEach(key => {
+                const instance = appState.chartInstances[key];
+                if (instance && typeof instance.destroy === 'function') {
+                    instance.destroy();
+                    appState.chartInstances[key] = null;
+                }
+            });
+        }
+
+        function translatePage() {
+            const lang = appState.currentLang;
+            document.documentElement.lang = lang;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const translation = translations[lang][key];
+                if (translation) el.textContent = translation;
+            });
+            document.querySelectorAll('.company-name-display').forEach(el => { el.textContent = translations[lang].companyName; });
+            document.querySelectorAll('.farm-name-display').forEach(el => { el.textContent = appState.farmName; });
+        }
+
+        function setLanguage(lang) {
+            appState.currentLang = lang;
+            try { localStorage.setItem('ksp_odor_lang', lang); } catch (e) {}
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const isActive = btn.id.includes(lang);
+                btn.classList.toggle('active', isActive);
+                btn.classList.toggle('inactive', !isActive);
+            });
+            translatePage();
+            if (window.__odorUpdateThemeBtnLabel) window.__odorUpdateThemeBtnLabel();
+
+            if (!document.getElementById('overview-page').classList.contains('hidden')) {
+                updateBarnCards();
+                initMap();
+            } else {
+                const barnId = document.getElementById('dashboard-page').dataset.barnId;
+                const barn = appState.barnsData.find(b => b.id == barnId);
+                if (barn) {
+                    document.getElementById('sub-title').textContent = `${translations[lang]['dashboard.detailStatus']}: ${barn.fullName[lang]}`;
+                    const modeLabel = document.getElementById('control-mode-label');
+                    if (modeLabel) {
+                        modeLabel.textContent = translations[lang][appState.dashboard.isManualMode ? 'dashboard.modeManual' : 'dashboard.modeAI'];
+                    }
+                    updateReportCharts(appState.dashboard.currentReportRange);
+                    updateData(barnId);
+                }
+            }
+        }
+
+        // --- 6. Overview Page Logic (Barns, Map & Wind Plume - Area 4) ---
+        function addNewBarn() {
+            const existingIds = appState.barnsData.map(b => b.id);
+            const newId = existingIds.length > 0 ? Math.max(...existingIds) + 1 : 1;
+            appState.barnsData.push({
+                id: newId,
+                displayName: { th: `เล้า ${newId}`, en: `Barn ${newId}` },
+                fullName: { th: `เล้า ${newId} (ใหม่)`, en: `Barn ${newId} (New)` },
+                odor: 2.0, pressure: 30, housePressure: 35, pump: false, status: 'Normal',
+                lat: Number((appState.mainFarmLocation[0] + (Math.random() - 0.5) * 0.002).toFixed(5)),
+                lng: Number((appState.mainFarmLocation[1] + (Math.random() - 0.5) * 0.002).toFixed(5)),
+                isOnline: true
+            });
+            saveDataToStorage();
+            updateBarnCards();
+            initMap();
+        }
+
+        function removeBarn(id) {
+            const barn = appState.barnsData.find(b => b.id === id);
+            const barnName = barn ? barn.displayName[appState.currentLang] : `ID: ${id}`;
+            showConfirmModal(
+                translations[appState.currentLang]['barnStatus.removeBarn'],
+                `${translations[appState.currentLang]['barnStatus.removeBarn']} "${barnName}"?`,
+                () => {
+                    const index = appState.barnsData.findIndex(b => b.id === id);
+                    if (index > -1) {
+                        appState.barnsData.splice(index, 1);
+                        saveDataToStorage();
+                        updateBarnCards();
+                        initMap();
+                    }
+                }
+            );
+        }
+
+        function calculateBearing(lat1, lng1, lat2, lng2) {
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const y = Math.sin(dLng) * Math.cos(lat2 * Math.PI / 180);
+            const x = Math.cos(lat1 * Math.PI / 180) * Math.sin(lat2 * Math.PI / 180) -
+                      Math.sin(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.cos(dLng);
+            return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+        }
+
+        // --- Realistic Simulation Scenarios ---
+        const ODOR_SIM_SCENARIOS = {
+            normal: {
+                label: 'ปกติ (Normal Operation)',
+                inletOdor: 4.15, eff: 0.68, dp: 34, ph: 6.8, ec: 1350, tank: 78.0,
+                flow: 18.8, linePress: 2.35, extTemp: 29.2, extRH: 64, windSpeed: 6.2,
+                pumpForce: null, feeding: false, communityWind: false,
+                barnOdors: [1.3, 1.5, 1.4, 1.2], barnDps: [31, 35, 33, 29]
+            },
+            feeding_peak: {
+                label: 'ช่วงให้อาหาร / กลิ่นสูง (Feeding Peak)',
+                inletOdor: 6.25, eff: 0.66, dp: 42, ph: 7.0, ec: 1620, tank: 72.5,
+                flow: 19.6, linePress: 2.48, extTemp: 31.8, extRH: 61, windSpeed: 7.4,
+                pumpForce: true, feeding: true, communityWind: false,
+                barnOdors: [2.2, 2.5, 2.1, 2.3], barnDps: [40, 44, 41, 39]
+            },
+            clogged_filter: {
+                label: 'แผงกรองตัน (Clogged Filter ΔP สูง)',
+                inletOdor: 5.45, eff: 0.41, dp: 79, ph: 7.1, ec: 1890, tank: 68.0,
+                flow: 16.4, linePress: 2.85, extTemp: 31.0, extRH: 68, windSpeed: 5.8,
+                pumpForce: true, feeding: false, communityWind: false,
+                barnOdors: [3.2, 3.6, 3.3, 2.9], barnDps: [76, 82, 78, 72]
+            },
+            nozzle_tank_low: {
+                label: 'น้ำยาต่ำ / ตัดปั๊ม (Low Tank / Dry-Run)',
+                inletOdor: 5.30, eff: 0.27, dp: 38, ph: 7.4, ec: 2180, tank: 14.2,
+                flow: 0.0, linePress: 0.0, extTemp: 32.4, extRH: 58, windSpeed: 6.5,
+                pumpForce: false, feeding: false, communityWind: false,
+                barnOdors: [3.8, 4.1, 3.9, 3.6], barnDps: [37, 39, 38, 36]
+            },
+            ph_ec_drift: {
+                label: 'น้ำหมุนเวียนเสื่อม (pH สูง / EC > 2,500)',
+                inletOdor: 5.10, eff: 0.49, dp: 46, ph: 8.15, ec: 2640, tank: 64.0,
+                flow: 17.8, linePress: 2.55, extTemp: 30.6, extRH: 66, windSpeed: 6.0,
+                pumpForce: true, feeding: false, communityWind: false,
+                barnOdors: [2.6, 2.8, 2.7, 2.5], barnDps: [45, 48, 46, 44]
+            },
+            wind_community: {
+                label: 'ลมพัดเข้าชุมชน (Community Downwind Boost)',
+                inletOdor: 5.60, eff: 0.71, dp: 39, ph: 6.7, ec: 1480, tank: 75.0,
+                flow: 21.2, linePress: 2.65, extTemp: 30.8, extRH: 62, windSpeed: 12.4,
+                pumpForce: true, feeding: false, communityWind: true,
+                barnOdors: [1.7, 1.9, 1.6, 1.8], barnDps: [38, 41, 39, 37]
+            },
+            nozzle_clogged: {
+                label: 'หัวฉีดอุดตัน (Nozzle Clogged — P สูง / Flow ต่ำ)',
+                inletOdor: 5.20, eff: 0.48, dp: 44, ph: 7.0, ec: 1750, tank: 74.0,
+                flow: 9.2, linePress: 3.45, extTemp: 31.2, extRH: 63, windSpeed: 6.1,
+                pumpForce: true, feeding: false, communityWind: false,
+                barnOdors: [2.7, 3.0, 2.8, 2.6], barnDps: [43, 46, 44, 42]
+            },
+            sensor_drift: {
+                label: 'เซนเซอร์ pH/NH₃ ครบกำหนดสอบเทียบ (Calibration Due)',
+                inletOdor: 4.50, eff: 0.62, dp: 36, ph: 7.95, ec: 1920, tank: 76.0,
+                flow: 18.4, linePress: 2.38, extTemp: 29.8, extRH: 65, windSpeed: 5.9,
+                pumpForce: true, feeding: false, communityWind: false,
+                barnOdors: [1.7, 1.8, 1.7, 1.6], barnDps: [35, 37, 36, 34]
+            }
+        };
+
+        // --- Maintenance & Calibration State ---
+        const maintState = {
+            lockouts: {}, // { [barnId]: { active: true, untilText: '11:00' } }
+            items: [
+                { id: 'filter', name: 'ล้างแผงกรอง / Backwash Packing Media', unit: 'วัน', used: 27, limit: 30, note: 'แนะนำล้างก่อน ΔP > 65 Pa' },
+                { id: 'nozzle', name: 'ถอดล้างหัวฉีดสเปรย์ (Nozzle Cleaning)', unit: 'วัน', used: 56, limit: 60, note: 'ตรวจเมื่อ Line Press > 3.1 bar หรือ Flow < 12 L/m' },
+                { id: 'pump_seal', name: 'เปลี่ยนซีลปั๊มน้ำยา (Pump Mechanical Seal)', unit: 'ชม.', used: 1420, limit: 2000, note: 'ตรวจการรั่วซึมและเสียงลูกปืน' },
+                { id: 'booster_fan', name: 'อัดจาระบี / ตั้งสายพานพัดลม Booster', unit: 'ชม.', used: 1180, limit: 1500, note: 'ตรวจความตึงสายพานและกระแสไฟ' },
+                { id: 'calib_ph', name: 'สอบเทียบหัววัด pH / EC (2-Point Buffer)', unit: 'วัน', used: 31, limit: 30, note: 'เลยกำหนด 1 วัน — ควรสอบเทียบด้วย Buffer 4.0 / 7.0' },
+                { id: 'calib_gas', name: 'สอบเทียบเซนเซอร์ NH₃ / H₂S / Odor', unit: 'วัน', used: 72, limit: 90, note: 'Zero / Span Calibration ทุก 90 วัน' }
+            ]
+        };
+
+        function isBarnLockedOut(barnId) {
+            if (window.SPMaint && window.SPMaint.isLockedOut(barnId)) return true;
+            return !!(maintState.lockouts[barnId] && maintState.lockouts[barnId].active);
+        }
+
+        function updateMaintBadge() {
+            const badge = document.getElementById('wrMaintBadge');
+            if (!badge) return;
+            const dueCount = maintState.items.filter(it => (it.used / it.limit) >= 0.9).length
+                + Object.values(maintState.lockouts).filter(l => l && l.active).length;
+            badge.textContent = String(dueCount);
+            badge.className = 'wr-maint-badge' + (dueCount === 0 ? ' ok' : '');
+        }
+
+        function updateLockoutBanner(barnId) {
+            const banner = document.getElementById('maint-lockout-banner');
+            const untilEl = document.getElementById('maint-lockout-until');
+            const modeToggle = document.getElementById('mode-toggle');
+            const modeLabel = document.getElementById('control-mode-label');
+            const locked = isBarnLockedOut(barnId);
+            const lk = maintState.lockouts[barnId];
+            if (banner) {
+                if (locked) {
+                    banner.classList.add('show');
+                    if (untilEl) untilEl.textContent = (lk && lk.untilText) ? `(ถึงเวลา ${lk.untilText})` : '';
+                } else {
+                    banner.classList.remove('show');
+                }
+            }
+            if (locked) {
+                appState.dashboard.isManualMode = true;
+                appState.dashboard.isPumpOn = false;
+                if (modeToggle) { modeToggle.checked = false; modeToggle.disabled = true; }
+                if (modeLabel) {
+                    modeLabel.textContent = '🔒 LOCKOUT (Auto OFF)';
+                    modeLabel.className = 'text-xl font-semibold text-amber-500';
+                }
+            } else if (modeToggle && modeToggle.disabled) {
+                modeToggle.disabled = false;
+            }
+        }
+
+        function toggleBarnMaintenance(barnId) {
+            const cur = isBarnLockedOut(barnId);
+            if (cur) {
+                maintState.lockouts[barnId] = { active: false, untilText: '' };
+                if (window.SPMaint) window.SPMaint.setBarnMode(barnId, false);
+                addLogEntry('audit', `Barn ${barnId}: ปิดโหมดซ่อมบำรุง (Exit Safety Lockout)`, 'info');
+            } else {
+                const mins = parseInt(document.getElementById('maint-duration-select')?.value || '60', 10);
+                const until = new Date(Date.now() + mins * 60000).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                maintState.lockouts[barnId] = { active: true, untilText: until };
+                if (window.SPMaint) window.SPMaint.setBarnMode(barnId, true, { mins: mins, technician: 'ช่างเทคนิค KSP', reason: 'ซ่อมบำรุงระบบบำบัดกลิ่น' });
+                if (appState.currentBarnId === barnId) appState.dashboard.isPumpOn = false;
+                addLogEntry('audit', `Barn ${barnId}: เปิดโหมดซ่อมบำรุง (Safety Lockout ${mins} นาที — ปั๊ม OFF / Mute Alarm)`, 'warning');
+            }
+            updateMaintBadge();
+            renderMaintenanceModal();
+            if (appState.currentBarnId) updateLockoutBanner(appState.currentBarnId);
+            updateBarnCards();
+        }
+
+        function resetPmItem(itemId) {
+            const item = maintState.items.find(i => i.id === itemId);
+            if (!item) return;
+            item.used = 0;
+            addLogEntry('audit', `PM Reset: ${item.name} (บันทึกบำรุงรักษาเรียบร้อย)`, 'info');
+            updateMaintBadge();
+            renderMaintenanceModal();
+        }
+
+        function renderMaintenanceModal() {
+            const schedEl = document.getElementById('maint-schedule-list');
+            if (schedEl) {
+                schedEl.innerHTML = maintState.items.map(it => {
+                    const pct = Math.min(100, Math.round((it.used / it.limit) * 100));
+                    const isOver = it.used >= it.limit;
+                    const isSoon = !isOver && pct >= 85;
+                    const barCol = isOver ? '#dc2626' : (isSoon ? '#d97706' : '#16a34a');
+                    const pillTxt = isOver ? 'เกินกำหนด' : (isSoon ? 'ใกล้ครบกำหนด' : 'ปกติ');
+                    const pillCls = isOver ? 'crit' : (isSoon ? 'warn' : 'ok');
+                    return `<div class="maint-row">
+                        <div style="flex:1;min-width:220px;">
+                            <div class="flex items-center gap-2 font-bold text-sm">
+                                <span>${it.name}</span>
+                                <span class="odor-pill ${pillCls}">${pillTxt}</span>
+                            </div>
+                            <div class="text-xs text-slate-400 mt-0.5">${it.used.toLocaleString()} / ${it.limit.toLocaleString()} ${it.unit} • ${it.note}</div>
+                            <div class="maint-bar-track"><div class="maint-bar-fill" style="width:${pct}%;background:${barCol};"></div></div>
+                        </div>
+                        <button type="button" onclick="resetPmItem('${it.id}')" class="px-3 py-1.5 bg-slate-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition-colors">✅ บันทึกทำแล้ว</button>
+                    </div>`;
+                }).join('');
+            }
+
+            const lockEl = document.getElementById('maint-lockout-list');
+            if (lockEl) {
+                lockEl.innerHTML = appState.barnsData.map(b => {
+                    const locked = isBarnLockedOut(b.id);
+                    const until = locked ? maintState.lockouts[b.id].untilText : '';
+                    return `<div class="maint-row">
+                        <div>
+                            <div class="font-bold text-sm">${b.displayName[appState.currentLang] || ('เล้า ' + b.id)} ${locked ? '<span class="odor-pill warn ml-1">🔒 LOCKOUT ถึง ' + until + '</span>' : '<span class="odor-pill ok ml-1">ทำงานปกติ</span>'}</div>
+                            <div class="text-xs text-slate-400">${locked ? 'ปั๊มถูกล็อก OFF • ระงับ Alarm แจ้งเตือนชั่วคราว' : 'ระบบ AI ควบคุมอัตโนมัติตามปกติ'}</div>
+                        </div>
+                        <button type="button" onclick="toggleBarnMaintenance(${b.id})" class="px-3 py-1.5 ${locked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700'} text-white rounded-lg text-xs font-bold">${locked ? '🔓 ปลดล็อก' : '🔧 เปิดโหมดซ่อมบำรุง'}</button>
+                    </div>`;
+                }).join('');
+            }
+
+            const woBarn = document.getElementById('maint-wo-barn');
+            if (woBarn && woBarn.options.length !== appState.barnsData.length) {
+                woBarn.innerHTML = appState.barnsData.map(b => `<option value="${b.id}">${b.displayName[appState.currentLang] || ('เล้า ' + b.id)}</option>`).join('');
+            }
+        }
+
+        function openMaintenanceModal() {
+            renderMaintenanceModal();
+            document.getElementById('maintenance-modal')?.classList.add('active');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function getActiveSimScenario() {
+            const key = appState.simScenario || 'normal';
+            return ODOR_SIM_SCENARIOS[key] || ODOR_SIM_SCENARIOS.normal;
+        }
+
+        function applyOdorSimScenario(scenarioKey) {
+            const key = ODOR_SIM_SCENARIOS[scenarioKey] ? scenarioKey : 'normal';
+            appState.simScenario = key;
+            const sc = ODOR_SIM_SCENARIOS[key];
+            const st = appState.dashboard;
+
+            // Snap dashboard telemetry immediately so user sees realistic change right away
+            st.currentInletOdor = sc.inletOdor;
+            st.currentOutletOdor = parseFloat((sc.inletOdor * (1 - sc.eff)).toFixed(2));
+            st.currentStaticPressure = sc.dp;
+            st.waterPH = sc.ph;
+            st.waterEC = sc.ec;
+            st.tankLevel = sc.tank;
+            if (sc.pumpForce !== null) st.isPumpOn = sc.pumpForce;
+            else st.isPumpOn = true;
+
+            // Snap overview barns
+            appState.barnsData.forEach((b, idx) => {
+                if (b.isOnline) {
+                    b.odor = sc.barnOdors[idx % sc.barnOdors.length];
+                    b.pressure = sc.barnDps[idx % sc.barnDps.length];
+                    b.pump = sc.pumpForce !== null ? sc.pumpForce : true;
+                }
+            });
+
+            // Snap wind state
+            if (sc.communityWind) {
+                const bearing = calculateBearing(
+                    appState.mainFarmLocation[0], appState.mainFarmLocation[1],
+                    appState.sensitiveLocation[0], appState.sensitiveLocation[1]
+                );
+                appState.windState.deg = Math.round(bearing);
+                appState.windState.speed = sc.windSpeed;
+            } else {
+                appState.windState.deg = 225;
+                appState.windState.speed = sc.windSpeed;
+            }
+
+            addLogEntry('audit', `Simulation Scenario -> ${sc.label}`, key === 'normal' ? 'info' : 'warning');
+
+            // Immediately refresh active page
+            const dashPage = document.getElementById('dashboard-page');
+            if (dashPage && !dashPage.classList.contains('hidden') && appState.currentBarnId) {
+                updateData(appState.currentBarnId);
+            } else {
+                updateBarnCards();
+            }
+        }
+
+        function updateWindPlumeOnMap(avgOdor) {
+            const map = appState.chartInstances.mapInstance;
+            if (!map || typeof L !== 'object') return;
+            const sc = getActiveSimScenario();
+
+            const [originLat, originLng] = appState.mainFarmLocation;
+            const bearingToCommunity = calculateBearing(originLat, originLng, appState.sensitiveLocation[0], appState.sensitiveLocation[1]);
+
+            if (sc.communityWind) {
+                appState.windState.deg = Math.round((bearingToCommunity + Math.sin(Date.now() / 4000) * 6 + 360) % 360);
+                appState.windState.speed = parseFloat((sc.windSpeed + Math.sin(Date.now() / 5000) * 0.9).toFixed(1));
+            } else {
+                appState.windState.deg = Math.round((215 + Math.sin(Date.now() / 12000) * 28 + 360) % 360);
+                appState.windState.speed = parseFloat((sc.windSpeed + Math.sin(Date.now() / 8000) * 0.8).toFixed(1));
+            }
+
+            const windDirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+            const dirLabel = windDirs[Math.floor(appState.windState.deg / 45) % 8];
+            const windBadge = document.getElementById('map-wind-badge');
+            if (windBadge) windBadge.textContent = `Wind: ${dirLabel} (${appState.windState.deg}°) • ${appState.windState.speed} km/h`;
+
+            // Draw Dispersion Plume Polygon downwind
+            const lengthDeg = 0.0022 + (appState.windState.speed * 0.00018);
+            const halfSpread = 22; // degrees cone width
+            const radLeft = (appState.windState.deg - halfSpread) * Math.PI / 180;
+            const radMid = appState.windState.deg * Math.PI / 180;
+            const radRight = (appState.windState.deg + halfSpread) * Math.PI / 180;
+
+            const pLeft = [originLat + Math.cos(radLeft) * lengthDeg, originLng + Math.sin(radLeft) * lengthDeg];
+            const pMid = [originLat + Math.cos(radMid) * (lengthDeg * 1.12), originLng + Math.sin(radMid) * (lengthDeg * 1.12)];
+            const pRight = [originLat + Math.cos(radRight) * lengthDeg, originLng + Math.sin(radRight) * lengthDeg];
+
+            const plumeColor = avgOdor > appState.settings.odorCritical ? '#EF4444' : (avgOdor > 3.2 ? '#F59E0B' : '#22C55E');
+
+            if (appState.chartInstances.plumeLayer) {
+                map.removeLayer(appState.chartInstances.plumeLayer);
+            }
+            appState.chartInstances.plumeLayer = L.polygon([[originLat, originLng], pLeft, pMid, pRight], {
+                color: plumeColor,
+                fillColor: plumeColor,
+                fillOpacity: 0.25,
+                weight: 1.5,
+                dashArray: '4 4'
+            }).addTo(map);
+
+            // Check if Sensitive Zone is downwind
+            let angleDiff = Math.abs(appState.windState.deg - bearingToCommunity);
+            if (angleDiff > 180) angleDiff = 360 - angleDiff;
+
+            const riskEl = document.getElementById('map-community-risk');
+            if (riskEl) {
+                if (angleDiff <= 28) {
+                    riskEl.textContent = appState.currentLang === 'th' ? 'ชุมชน: ใต้ลม! (Auto-Boost)' : 'Community: Downwind! (Boost)';
+                    riskEl.className = 'px-2.5 py-1 rounded-full bg-red-900/60 border border-red-600 text-red-200 font-semibold animate-pulse';
+                } else {
+                    riskEl.textContent = appState.currentLang === 'th' ? 'ชุมชน: ปลอดภัย (Safe)' : 'Community: Safe';
+                    riskEl.className = 'px-2.5 py-1 rounded-full bg-green-900/50 border border-green-700 text-green-300 font-semibold';
+                }
+            }
+        }
+
+        function updateBarnCards() {
+            const grid = document.getElementById('barns-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            let totalOdor = 0;
+            let onlineBarns = 0;
+            const lang = appState.currentLang;
+            const sc = getActiveSimScenario();
+            const now = new Date();
+            const overviewUpdatedEl = document.getElementById('overview-last-updated');
+            if (overviewUpdatedEl) overviewUpdatedEl.textContent = now.toLocaleTimeString('th-TH');
+
+            appState.barnsData.forEach((barn, idx) => {
+                if (barn.isOnline) {
+                    const targetOdor = sc.barnOdors[idx % sc.barnOdors.length];
+                    const targetDp = sc.barnDps[idx % sc.barnDps.length];
+                    barn.odor = parseFloat(Math.max(0.8, Math.min(6.5, barn.odor * 0.8 + targetOdor * 0.2 + (Math.random() - 0.5) * 0.08)).toFixed(1));
+                    barn.pressure = Math.max(20, Math.min(95, Math.round(barn.pressure * 0.8 + targetDp * 0.2 + (Math.random() - 0.5) * 1.2)));
+                    barn.pump = sc.pumpForce !== null ? sc.pumpForce : (barn.odor > 1.2);
+                    totalOdor += barn.odor;
+                    onlineBarns++;
+                }
+
+                let statusColorClass = barn.isOnline ? 'text-green-400' : 'text-red-400';
+                let statusKey = 'status.normal';
+                if (!barn.isOnline) statusKey = 'status.offline';
+                else if (barn.pressure > appState.settings.dpClogged) { statusKey = 'status.cloggedFilter'; statusColorClass = 'text-red-400'; }
+                else if (barn.odor > appState.settings.odorCritical) { statusKey = 'status.criticalOdor'; statusColorClass = 'text-red-400'; }
+                else if (barn.odor > 3.3 || barn.pressure > 50) { statusKey = 'status.warning'; statusColorClass = 'text-yellow-400'; }
+
+                const statusText = translations[lang][statusKey] || statusKey;
+                const pressureColor = barn.pressure > appState.settings.dpClogged ? 'text-red-400' : (barn.pressure > 50 ? 'text-yellow-400' : 'text-slate-300');
+
+                const isCrit = (!barn.isOnline || barn.pressure > appState.settings.dpClogged || barn.odor > appState.settings.odorCritical);
+                const isWarn = (!isCrit && (barn.odor > 3.3 || barn.pressure > 50));
+                const cardCls = isCrit ? 'st-crit' : (isWarn ? 'st-warn' : '');
+                const pillCls = isCrit ? 'crit' : (isWarn ? 'warn' : 'ok');
+                const odorPct = Math.min(100, Math.round((barn.odor / 5.0) * 100));
+                const dpPct   = Math.min(100, Math.round((barn.pressure / 100) * 100));
+                const odorBarCol = isCrit ? '#dc2626' : (isWarn ? '#d97706' : '#16a34a');
+                const dpBarCol   = barn.pressure > appState.settings.dpClogged ? '#dc2626' : (barn.pressure > 50 ? '#d97706' : '#0284c7');
+
+                grid.innerHTML += `
+                    <div class="odor-barn-card ${cardCls} tnum" onclick="showDashboardPage(${barn.id})">
+                        <button onclick="event.stopPropagation(); removeBarn(${barn.id})" class="remove-btn" title="${translations[lang]['barnStatus.removeBarn']}">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                        <div class="odor-barn-head">
+                            <div>
+                                <div class="odor-barn-title">${barn.displayName[lang]}</div>
+                                <div style="font-size:11.5px;color:var(--wr-text-mute);font-weight:600;">${barn.isOnline ? '● ONLINE' : '● OFFLINE'}</div>
+                            </div>
+                            <span class="odor-pill ${pillCls}">${statusText}</span>
+                        </div>
+                        <div class="odor-metrics-2">
+                            <div class="odor-mbox">
+                                <div class="odor-mlbl">${translations[lang]['barnStatus.odorLevel']}</div>
+                                <div class="odor-mval ${statusColorClass}">${barn.odor.toFixed(1)} <span style="font-size:12px;font-weight:700;opacity:.75">D/T</span></div>
+                                <div class="odor-bar"><i style="width:${odorPct}%;background:${odorBarCol};"></i></div>
+                            </div>
+                            <div class="odor-mbox">
+                                <div class="odor-mlbl">${translations[lang]['barnStatus.pressure']}</div>
+                                <div class="odor-mval ${pressureColor}">${barn.pressure} <span style="font-size:12px;font-weight:700;opacity:.75">Pa</span></div>
+                                <div class="odor-bar"><i style="width:${dpPct}%;background:${dpBarCol};"></i></div>
+                            </div>
+                        </div>
+                        <div class="odor-barn-foot">
+                            <span>AI Scrubber Telemetry</span>
+                            <span>${translations[lang]['barnStatus.viewDetails']} →</span>
+                        </div>
+                    </div>`;
+            });
+
+            const avgOdor = onlineBarns > 0 ? totalOdor / onlineBarns : 0;
+            updateMapTooltips(onlineBarns, totalOdor, lang);
+            updateWindPlumeOnMap(avgOdor);
+            const kpiStrip = document.getElementById('odorKpiStrip');
+            if (kpiStrip) {
+                let nOk = 0, nWarn = 0, nCrit = 0, maxDp = 0, cloggedCnt = 0;
+                for (const b of appState.barnsData) {
+                    if (b.pressure > maxDp) maxDp = b.pressure;
+                    if (b.pressure > appState.settings.dpClogged) cloggedCnt++;
+                    if (!b.isOnline || b.pressure > appState.settings.dpClogged || b.odor > appState.settings.odorCritical) nCrit++;
+                    else if (b.odor > 3.3 || b.pressure > 50) nWarn++;
+                    else nOk++;
+                }
+                const avgCls = avgOdor > appState.settings.odorCritical ? 'text-red-400' : (avgOdor > 3.3 ? 'text-yellow-400' : 'text-green-400');
+                const dpCls  = maxDp > appState.settings.dpClogged ? 'text-red-400' : (maxDp > 50 ? 'text-yellow-400' : 'text-blue-400');
+                const windTxt = (document.getElementById('map-wind-badge') || {}).textContent || 'Wind: NE';
+                const riskTxt = (document.getElementById('map-community-risk') || {}).textContent || 'Safe';
+                const riskIsBad = /Risk|Boost|ใต้ลม|เสี่ยง/i.test(riskTxt);
+                kpiStrip.innerHTML =
+                    '<div class="odor-kpi"><div class="odor-kpi-lbl"><span>' + (lang==='en'?'Monitored Barns':'สถานะโรงเรือนทั้งหมด') + '</span><span>🏠</span></div><div class="odor-kpi-val">' + onlineBarns + '<span style="font-size:16px;color:var(--wr-text-mute)">/' + appState.barnsData.length + '</span></div><div class="odor-kpi-sub"><span class="odor-dot" style="color:#16a34a"><i style="background:#16a34a"></i>' + nOk + '</span><span class="odor-dot" style="color:#d97706"><i style="background:#d97706"></i>' + nWarn + '</span><span class="odor-dot" style="color:#dc2626"><i style="background:#dc2626"></i>' + nCrit + '</span></div></div>' +
+                    '<div class="odor-kpi"><div class="odor-kpi-lbl"><span>' + (lang==='en'?'Farm Avg Odor':'ระดับกลิ่นเฉลี่ยทั้งฟาร์ม') + '</span><span>🌬️</span></div><div class="odor-kpi-val ' + avgCls + '">' + avgOdor.toFixed(1) + ' <span style="font-size:15px">D/T</span></div><div class="odor-kpi-sub">' + (lang==='en'?'Threshold ≤ ':'เกณฑ์ควบคุม ≤ ') + appState.settings.odorCritical.toFixed(1) + ' D/T</div></div>' +
+                    '<div class="odor-kpi"><div class="odor-kpi-lbl"><span>' + (lang==='en'?'Max Filter ΔP':'แรงดันคร่อมแผงกรองสูงสุด') + '</span><span>⚙️</span></div><div class="odor-kpi-val ' + dpCls + '">' + maxDp + ' <span style="font-size:15px">Pa</span></div><div class="odor-kpi-sub">' + (cloggedCnt > 0 ? '<span class="odor-pill crit">' + cloggedCnt + (lang==='en'?' Filter Clogged':' เล้าแผงกรองตัน') + '</span>' : '<span class="odor-pill ok">' + (lang==='en'?'All Filters OK':'แผงกรองปกติทุกเล้า') + '</span>') + '</div></div>' +
+                    '<div class="odor-kpi"><div class="odor-kpi-lbl"><span>' + (lang==='en'?'Wind Plume & Community':'ทิศทางลม & ชุมชน') + '</span><span>🧭</span></div><div style="margin:4px 0;"><span class="odor-pill ' + (riskIsBad ? 'crit' : 'ok') + '">' + riskTxt + '</span></div><div class="odor-kpi-sub">' + windTxt + '</div></div>';
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function updateMapTooltips(onlineBarns, totalOdor, lang) {
+            const { mapInstance, barnMarkers, mainMarker, avgLabelControl } = appState.chartInstances;
+            if (!mapInstance || barnMarkers.length === 0) return;
+
+            const avgOdor = onlineBarns > 0 ? (totalOdor / onlineBarns) : 0;
+            if (mainMarker) {
+                mainMarker.setTooltipContent(avgOdor > 0 ? `Avg: ${avgOdor.toFixed(1)} D/T` : translations[lang]['status.offline']);
+            }
+            appState.barnsData.forEach((barn, index) => {
+                const marker = barnMarkers[index + 1];
+                if (marker) {
+                    marker.setTooltipContent(barn.isOnline ? `${barn.odor.toFixed(1)} D/T` : translations[lang]['status.offline']);
+                }
+            });
+            if (avgLabelControl && typeof avgLabelControl.getContainer === 'function' && avgLabelControl.getContainer()) {
+                avgLabelControl.getContainer().innerHTML = `<b>Average D/T:</b> ${avgOdor.toFixed(2)}`;
+            }
+        }
+
+        function updateMapFromInputs() {
+            const mainGpsInput = document.getElementById('main-farm-gps');
+            const sensGpsInput = document.getElementById('sensitive-zone-gps');
+            if (!mainGpsInput) return;
+
+            const [mainLat, mainLng] = mainGpsInput.value.split(',').map(s => parseFloat(s.trim()));
+            if (!isNaN(mainLat) && !isNaN(mainLng)) {
+                appState.mainFarmLocation = [mainLat, mainLng];
+            } else {
+                showToast('mapSettingsTitle', 'Invalid Farm GPS format', 'alert-triangle', 'warning');
+                return;
+            }
+
+            if (sensGpsInput) {
+                const [sLat, sLng] = sensGpsInput.value.split(',').map(s => parseFloat(s.trim()));
+                if (!isNaN(sLat) && !isNaN(sLng)) appState.sensitiveLocation = [sLat, sLng];
+            }
+
+            for (const barn of appState.barnsData) {
+                const input = document.getElementById(`barn-gps-${barn.id}`);
+                if (input) {
+                    const [lat, lng] = input.value.split(',').map(s => parseFloat(s.trim()));
+                    if (!isNaN(lat) && !isNaN(lng)) { barn.lat = lat; barn.lng = lng; }
+                }
+            }
+            saveDataToStorage();
+            initMap();
+            showToast('mapSettingsTitle', 'Map coordinates updated', 'map-pin', 'online');
+        }
+
+        function initMap() {
+            const mapDiv = document.getElementById('map');
+            if (!mapDiv || typeof L !== 'object') return;
+
+            if (appState.chartInstances.mapInstance) {
+                appState.chartInstances.mapInstance.remove();
+                appState.chartInstances.mapInstance = null;
+            }
+
+            mapDiv.innerHTML = '';
+            mapDiv.classList.remove('map-placeholder');
+
+            const map = L.map('map').setView(appState.mainFarmLocation, 16);
+            L.tileLayer(`https://api.maptiler.com/maps/hybrid/{z}/{x}/{y}.jpg?key=${MAP_API_KEY}`, {
+                tileSize: 512, zoomOffset: -1, minZoom: 1, crossOrigin: true
+            }).addTo(map);
+
+            appState.chartInstances.mapInstance = map;
+            appState.chartInstances.barnMarkers = [];
+
+            const onlineBarns = appState.barnsData.filter(b => b.isOnline);
+            const avgOdor = onlineBarns.length > 0 ? (onlineBarns.reduce((sum, b) => sum + b.odor, 0) / onlineBarns.length) : 0;
+
+            const mainMarker = L.marker(appState.mainFarmLocation).addTo(map);
+            mainMarker.bindTooltip(`Avg: ${avgOdor.toFixed(1)} D/T`, { permanent: true, direction: 'right', className: 'odor-tooltip odor-tooltip-normal' });
+            appState.chartInstances.mainMarker = mainMarker;
+            appState.chartInstances.barnMarkers.push(mainMarker);
+
+            // Sensitive Zone Pin (Area 4)
+            const sensLabel = appState.currentLang === 'th' ? 'ชุมชน / พื้นที่อ่อนไหว' : 'Sensitive Zone';
+            const sensitiveMarker = L.circleMarker(appState.sensitiveLocation, {
+                radius: 8, color: '#38BDF8', fillColor: '#0284C7', fillOpacity: 0.85, weight: 2
+            }).addTo(map);
+            sensitiveMarker.bindTooltip(sensLabel, { permanent: true, direction: 'top', className: 'odor-tooltip odor-tooltip-sensitive' });
+            appState.chartInstances.sensitiveMarker = sensitiveMarker;
+
+            const inputsContainer = document.getElementById('gps-inputs-container');
+            if (inputsContainer) {
+                inputsContainer.innerHTML = `
+                    <div class="mb-2">
+                        <label for="main-farm-gps" class="block text-sm font-medium text-slate-300 mb-1">${translations[appState.currentLang].mapCenterLabel}</label>
+                        <input type="text" id="main-farm-gps" class="w-full bg-slate-700 border border-slate-600 text-white rounded-md p-2 text-sm" value="${appState.mainFarmLocation.join(', ')}">
+                    </div>
+                    <div class="mb-3 pb-3 border-b border-slate-700">
+                        <label for="sensitive-zone-gps" class="block text-sm font-medium text-sky-400 mb-1">${translations[appState.currentLang].sensitiveZoneLabel}</label>
+                        <input type="text" id="sensitive-zone-gps" class="w-full bg-slate-900 border border-sky-700/70 text-white rounded-md p-2 text-sm" value="${appState.sensitiveLocation.join(', ')}">
+                    </div>`;
+            }
+
+            for (const barn of appState.barnsData) {
+                const marker = L.marker([barn.lat, barn.lng]).addTo(map);
+                marker.bindPopup(barn.fullName[appState.currentLang]);
+                marker.bindTooltip(`${barn.odor.toFixed(1)} D/T`, { permanent: true, direction: 'right', className: 'odor-tooltip odor-tooltip-normal' });
+                appState.chartInstances.barnMarkers.push(marker);
+
+                if (inputsContainer) {
+                    inputsContainer.innerHTML += `
+                        <div class="mb-2">
+                            <label for="barn-gps-${barn.id}" class="block text-sm font-medium text-slate-400 mb-1">${barn.displayName[appState.currentLang]} (ID: ${barn.id})</label>
+                            <input type="text" id="barn-gps-${barn.id}" class="w-full bg-slate-900 border border-slate-700 text-white rounded-md p-2 text-sm" value="${barn.lat}, ${barn.lng}">
+                        </div>`;
+                }
+            }
+
+            const avgLabelControl = L.control({ position: 'topleft' });
+            avgLabelControl.onAdd = function() {
+                const div = L.DomUtil.create('div', 'avg-odor-label text-sm');
+                div.innerHTML = `<b>Average D/T:</b> ${avgOdor.toFixed(2)}`;
+                return div;
+            };
+            avgLabelControl.addTo(map);
+            appState.chartInstances.avgLabelControl = avgLabelControl;
+
+            updateWindPlumeOnMap(avgOdor);
+
+            const updateBtn = document.getElementById('update-map-btn');
+            if (updateBtn) {
+                const newUpdateBtn = updateBtn.cloneNode(true);
+                updateBtn.parentNode.replaceChild(newUpdateBtn, updateBtn);
+                newUpdateBtn.addEventListener('click', updateMapFromInputs);
+            }
+        }
+
+        // --- 7. Page Routing ---
+        function showOverviewPage() {
+            document.getElementById('overview-page').classList.remove('hidden');
+            document.getElementById('dashboard-page').classList.add('hidden');
+            clearInterval(appState.chartInstances.dashboardInterval);
+            destroyChartInstances();
+            initMap();
+            updateBarnCards();
+            clearInterval(appState.chartInstances.overviewInterval);
+            appState.chartInstances.overviewInterval = setInterval(updateBarnCards, 2500);
+        }
+
+        function showDashboardPage(barnId) {
+            const barn = appState.barnsData.find(b => b.id == barnId);
+            if (!barn) { showOverviewPage(); return; }
+
+            document.getElementById('dashboard-page').classList.remove('hidden');
+            document.getElementById('overview-page').classList.add('hidden');
+            document.getElementById('dashboard-page').dataset.barnId = barnId;
+
+            clearInterval(appState.chartInstances.overviewInterval);
+            if (appState.chartInstances.mapInstance) {
+                appState.chartInstances.mapInstance.remove();
+                appState.chartInstances.mapInstance = null;
+            }
+            destroyChartInstances();
+
+            appState.dashboard.currentInletOdor = Math.max(2.5, barn.odor + 1.8);
+            appState.dashboard.currentOutletOdor = barn.odor;
+            appState.dashboard.currentStaticPressure = barn.pressure;
+            appState.dashboard.currentHousePressure = barn.housePressure;
+            appState.dashboard.isPumpOn = barn.pump;
+
+            document.getElementById('sub-title').textContent = `${translations[appState.currentLang]['dashboard.detailStatus']}: ${barn.fullName[appState.currentLang]}`;
+
+            initChart();
+            setupControls();
+            renderAlarmLogs();
+            updateData(barnId);
+
+            clearInterval(appState.chartInstances.dashboardInterval);
+            appState.chartInstances.dashboardInterval = setInterval(() => updateData(barnId), 1000);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // --- 8. Charts & CSV Export (Area 6) ---
+        function initChart() {
+            if (typeof Chart === 'undefined') return;
+            if (typeof ChartDataLabels !== 'undefined') Chart.register(ChartDataLabels);
+            const lang = appState.currentLang;
+
+            // 1. Inlet vs Outlet Odor & AI Prediction Chart
+            const ctxOdor = document.getElementById('odorChart')?.getContext('2d');
+            if (ctxOdor) {
+                const gradient = ctxOdor.createLinearGradient(0, 0, 0, 400);
+                gradient.addColorStop(0, 'rgba(52, 211, 153, 0.35)');
+                gradient.addColorStop(1, 'rgba(52, 211, 153, 0)');
+
+                appState.chartInstances.odorChart = new Chart(ctxOdor, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [
+                            { label: translations[lang]['chart.inletOdor'], type: 'line', data: [], borderColor: '#F59E0B', borderWidth: 2.5, fill: false, tension: 0.3, yAxisID: 'yOdor' },
+                            { label: translations[lang]['chart.outletOdor'], type: 'line', data: [], borderColor: '#34D399', backgroundColor: gradient, borderWidth: 3, fill: true, tension: 0.3, yAxisID: 'yOdor' },
+                            { label: translations[lang]['chart.predicted'], type: 'line', data: [], borderColor: '#A78BFA', borderDash: [5, 5], borderWidth: 2, fill: false, tension: 0.3, yAxisID: 'yOdor' },
+                            { label: translations[lang]['chart.pump'], type: 'line', data: [], backgroundColor: 'rgba(96, 165, 250, 0.2)', borderColor: '#60A5FA', yAxisID: 'yPump', stepped: true, fill: true, borderWidth: 1 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { type: 'time', time: { unit: 'second', displayFormats: { second: 'HH:mm:ss' } }, ticks: { color: '#9CA3AF' }, grid: { color: '#334155' } },
+                            yOdor: { type: 'linear', position: 'left', min: 0, max: 8, ticks: { color: '#9CA3AF' }, grid: { color: '#334155' } },
+                            yPump: { type: 'linear', position: 'right', min: 0, max: 1.2, display: false }
+                        },
+                        plugins: { legend: { labels: { color: '#E2E8F0' } }, datalabels: { display: false } },
+                        animation: { duration: 250 }
+                    }
+                });
+            }
+
+            // 2. System Health Chart (ΔP)
+            const ctxHealth = document.getElementById('systemHealthChart')?.getContext('2d');
+            if (ctxHealth) {
+                appState.chartInstances.systemHealthChart = new Chart(ctxHealth, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [
+                            { label: translations[lang]['chart.pressureFilter'], data: [], borderColor: '#d97706', borderWidth: 3, fill: false, tension: 0.2, yAxisID: 'yPressure' },
+                            { label: translations[lang]['chart.pressureHouse'], data: [], borderColor: '#64748b', borderWidth: 2, fill: false, tension: 0.2, yAxisID: 'yPressure', borderDash: [5, 5] }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        scales: {
+                            x: { type: 'time', time: { unit: 'second', displayFormats: { second: 'HH:mm:ss' } }, ticks: { color: '#9CA3AF' }, grid: { color: '#334155' } },
+                            yPressure: { type: 'linear', position: 'left', min: 15, max: 100, ticks: { color: '#FACC15' }, grid: { color: '#334155' } }
+                        },
+                        plugins: { legend: { labels: { color: '#E2E8F0' } }, datalabels: { display: false } }
+                    }
+                });
+            }
+
+            // 3. Internal Environment Chart
+            const ctxInternal = document.getElementById('internalEnvChart')?.getContext('2d');
+            if (ctxInternal) {
+                appState.chartInstances.internalEnvChart = new Chart(ctxInternal, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [
+                            { label: translations[lang]['chart.internalOdor'], data: [], borderColor: '#dc2626', borderWidth: 2.5, fill: false, tension: 0.2, yAxisID: 'yTemp' },
+                            { label: translations[lang]['chart.temp'], data: [], borderColor: '#1d4ed8', borderWidth: 2.5, fill: false, tension: 0.2, yAxisID: 'yTemp' },
+                            { label: translations[lang]['chart.rh'], data: [], borderColor: '#16a34a', borderWidth: 2.5, fill: false, tension: 0.2, yAxisID: 'yTemp' }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        scales: {
+                            x: { type: 'time', time: { unit: 'second', displayFormats: { second: 'HH:mm:ss' } }, ticks: { color: '#9CA3AF' }, grid: { color: '#334155' } },
+                            yTemp: { type: 'linear', position: 'right', min: 0, max: 100, ticks: { color: '#9CA3AF' }, grid: { color: '#334155' } }
+                        },
+                        plugins: { legend: { labels: { color: '#E2E8F0' } }, datalabels: { display: false } }
+                    }
+                });
+            }
+
+            // 4. Report Charts
+            const ctxReportOdor = document.getElementById('reportChartOdor')?.getContext('2d');
+            if (ctxReportOdor) {
+                appState.chartInstances.reportChartOdor = new Chart(ctxReportOdor, {
+                    type: 'bar', data: { labels: [], datasets: [] },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        scales: {
+                            x: { ticks: { color: '#9CA3AF' }, grid: { color: '#334155' } },
+                            yOdor: { position: 'left', ticks: { color: '#9CA3AF' }, grid: { color: '#334155' } },
+                            yPressure: { position: 'right', ticks: { color: '#9CA3AF' }, grid: { drawOnChartArea: false } }
+                        },
+                        plugins: { legend: { labels: { color: '#E2E8F0' } }, datalabels: { anchor: 'end', align: 'top', color: '#E2E8F0', font: { weight: 'bold', size: 11 }, formatter: v => Number(v).toFixed(1) } }
+                    }
+                });
+            }
+
+            const ctxReportEff = document.getElementById('reportChartEfficiency')?.getContext('2d');
+            if (ctxReportEff) {
+                appState.chartInstances.reportChartEfficiency = new Chart(ctxReportEff, {
+                    type: 'bar', data: { labels: [], datasets: [] },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        scales: { x: { ticks: { color: '#9CA3AF' }, grid: { color: '#334155' } }, yUsage: { position: 'left', ticks: { color: '#9CA3AF' }, grid: { color: '#334155' } } },
+                        plugins: { legend: { labels: { color: '#E2E8F0' } }, datalabels: { anchor: 'end', align: 'top', color: '#E2E8F0', font: { weight: 'bold', size: 11 }, formatter: v => Number(v).toFixed(1) } }
+                    }
+                });
+            }
+
+            updateReportCharts(appState.dashboard.currentReportRange);
+            if (window.__odorApplyChartTheme) window.__odorApplyChartTheme();
+        }
+
+        window.__odorApplyChartTheme = function (theme) {
+            const isDark = (theme || document.body.getAttribute('data-theme')) === 'dark';
+            const legendCol = isDark ? '#e2e8f0' : '#1e293b';
+            const tickCol   = isDark ? '#94a3b8' : '#475569';
+            const gridCol   = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(148, 163, 184, 0.26)';
+            const warnTick  = isDark ? '#fbbf24' : '#b45309';
+            ['odorChart','systemHealthChart','internalEnvChart','reportChartOdor','reportChartEfficiency'].forEach(key => {
+                const ch = appState.chartInstances && appState.chartInstances[key];
+                if (!ch || !ch.options) return;
+                if (ch.options.plugins && ch.options.plugins.legend && ch.options.plugins.legend.labels) {
+                    ch.options.plugins.legend.labels.color = legendCol;
+                    ch.options.plugins.legend.labels.font = { family: 'Sarabun, sans-serif', weight: '700', size: 12 };
+                }
+                if (ch.options.plugins && ch.options.plugins.datalabels && ch.options.plugins.datalabels.display !== false) {
+                    ch.options.plugins.datalabels.color = legendCol;
+                }
+                if (ch.options.scales) {
+                    Object.keys(ch.options.scales).forEach(sk => {
+                        const sc = ch.options.scales[sk];
+                        if (sc.ticks) sc.ticks.color = (key === 'systemHealthChart' && sk === 'yPressure') ? warnTick : tickCol;
+                        if (sc.grid && sc.grid.drawOnChartArea !== false) sc.grid.color = gridCol;
+                    });
+                }
+                ch.update('none');
+            });
+        };
+
+
+        const REPORT_DATASET = {
+            daily: { labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'], odor: [1.6, 1.8, 2.5, 2.3, 2.9, 2.0], pressure: [38, 40, 52, 49, 61, 44], sol: [4.2, 4.8, 7.5, 6.9, 8.2, 5.4], power: [1.8, 2.0, 3.4, 3.1, 3.9, 2.4] },
+            weekly: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], odor: [2.1, 2.4, 2.8, 2.5, 3.1, 2.2, 1.9], pressure: [42, 45, 55, 51, 63, 47, 43], sol: [32, 36, 44, 40, 48, 35, 30], power: [14, 16, 20, 18, 22, 15, 13] },
+            monthly: { labels: ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4'], odor: [2.2, 2.7, 2.4, 2.0], pressure: [44, 58, 50, 42], sol: [220, 265, 240, 210], power: [98, 118, 105, 92] },
+            yearly: { labels: ['Q1', 'Q2', 'Q3', 'Q4'], odor: [2.0, 2.8, 2.5, 2.1], pressure: [41, 62, 54, 45], sol: [2600, 3400, 3100, 2750], power: [1150, 1520, 1380, 1210] }
+        };
+
+        function updateReportCharts(range) {
+            appState.dashboard.currentReportRange = range;
+            const { reportChartOdor, reportChartEfficiency } = appState.chartInstances;
+            if (!reportChartOdor || !reportChartEfficiency) return;
+            const lang = appState.currentLang;
+
+            document.querySelectorAll('.report-btn').forEach(btn => {
+                const isActive = btn.dataset.range === range;
+                btn.classList.toggle('bg-purple-600', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('bg-slate-700', !isActive);
+                btn.classList.toggle('text-slate-300', !isActive);
+            });
+
+            const selected = REPORT_DATASET[range] || REPORT_DATASET.daily;
+
+            reportChartOdor.data.labels = selected.labels;
+            reportChartOdor.data.datasets = [
+                { label: translations[lang]['chart.reportOdor'], data: selected.odor, backgroundColor: 'rgba(22, 163, 74, 0.82)', borderColor: '#15803d', borderWidth: 1, borderRadius: 5, yAxisID: 'yOdor' },
+                { label: translations[lang]['chart.reportPressure'], data: selected.pressure, backgroundColor: 'rgba(217, 119, 6, 0.82)', borderColor: '#b45309', borderWidth: 1, borderRadius: 5, yAxisID: 'yPressure' }
+            ];
+            reportChartOdor.update();
+
+            reportChartEfficiency.data.labels = selected.labels;
+            reportChartEfficiency.data.datasets = [
+                { label: translations[lang]['chart.reportSolution'], data: selected.sol, backgroundColor: 'rgba(29, 78, 216, 0.82)', borderColor: '#1e40af', borderWidth: 1, borderRadius: 5, yAxisID: 'yUsage' },
+                { label: translations[lang]['chart.reportPower'], data: selected.power, backgroundColor: 'rgba(2, 132, 199, 0.78)', borderColor: '#0369a1', borderWidth: 1, borderRadius: 5, yAxisID: 'yUsage' }
+            ];
+            reportChartEfficiency.update();
+        }
+
+        function exportReportCSV() {
+            const range = appState.dashboard.currentReportRange;
+            const data = REPORT_DATASET[range] || REPORT_DATASET.daily;
+            const barnId = document.getElementById('dashboard-page').dataset.barnId;
+            let csv = '\uFEFFPeriod,Avg_Outlet_Odor_DT,Avg_Filter_DeltaP_Pa,Solution_Liters,Power_kWh,Est_Cost_THB\n';
+
+            data.labels.forEach((lbl, i) => {
+                const cost = (data.sol[i] * appState.settings.costSolution + data.power[i] * appState.settings.costPower).toFixed(2);
+                csv += `${lbl},${data.odor[i]},${data.pressure[i]},${data.sol[i]},${data.power[i]},${cost}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `KSP_Barn${barnId}_${range}_report.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            addLogEntry('audit', `Exported ${range.toUpperCase()} CSV report for Barn ${barnId}`, 'info');
+            showToast('report.exportCsv', `Downloaded KSP_Barn${barnId}_${range}_report.csv`, 'download', 'online');
+        }
+
+        // --- 9. Core Physics, Scrubber Health & Real-Time Update Loop ---
+        function runControlLogic(outletOdor, pressure, tankLevel, isFeeding) {
+            if (appState.dashboard.isManualMode) return;
+            // Dry-run protection (Area 2)
+            if (tankLevel < appState.settings.tankMin || pressure > 92) {
+                appState.dashboard.isPumpOn = false;
+                return;
+            }
+            if (outletOdor > (appState.settings.odorCritical - 0.8) || (isFeeding && outletOdor > 2.2)) {
+                appState.dashboard.isPumpOn = true;
+            } else if (outletOdor < 1.6 && !isFeeding) {
+                appState.dashboard.isPumpOn = false;
+            }
+        }
+
+        function updateData(barnId) {
+            const state = appState.dashboard;
+            const cfg = appState.settings;
+            const { odorChart, systemHealthChart, internalEnvChart } = appState.chartInstances;
+            const lang = appState.currentLang;
+            const now = new Date();
+            const hour = now.getHours();
+            const minutes = now.getMinutes();
+
+            try {
+                const sc = getActiveSimScenario();
+                // 1. External Environment (realistic smooth drift around scenario baseline)
+                const time = Date.now() / 15000;
+                const extTemp = parseFloat((sc.extTemp + Math.sin(time) * 0.6 + (Math.random() - 0.5) * 0.15).toFixed(1));
+                const extRH = parseFloat(Math.max(40, Math.min(92, sc.extRH + Math.cos(time) * 1.8 + (Math.random() - 0.5) * 0.5)).toFixed(1));
+                const windSpeed = Math.max(0.5, sc.windSpeed + Math.sin(time * 1.3) * 0.6 + (Math.random() - 0.5) * 0.2).toFixed(1);
+                const windDeg = sc.communityWind
+                    ? Math.round((calculateBearing(appState.mainFarmLocation[0], appState.mainFarmLocation[1], appState.sensitiveLocation[0], appState.sensitiveLocation[1]) + Math.sin(time) * 5 + 360) % 360)
+                    : Math.round((215 + Math.sin(time * 0.7) * 20 + 360) % 360);
+                const windDirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+                const windDirText = windDirs[Math.floor(windDeg / 45) % 8];
+                const weatherKey = extTemp > 30.5 ? 'weather.sunny' : 'weather.cloudy';
+
+                // 2. Internal Physics & Ventilation
+                const targetTemp = 24.5;
+                const heatLoad = 3.8;
+                const currentFans = Math.min(Math.max(Math.round(extTemp + heatLoad - targetTemp), 4), 10);
+                state.currentHousePressure = 22 + (currentFans * 3.2) + (Math.random() - 0.5) * 0.8;
+
+                // Smoothly converge filter ΔP toward scenario target
+                state.currentStaticPressure = Math.max(20, Math.min(95, state.currentStaticPressure * 0.78 + sc.dp * 0.22 + (Math.random() - 0.5) * 0.9));
+
+                let airSpeed = (currentFans / 10) * 2.8;
+                if (state.currentStaticPressure > cfg.dpClogged) airSpeed *= 0.62;
+                else if (state.currentStaticPressure > 50) airSpeed *= 0.84;
+
+                const coolingDrop = state.isPumpOn ? (6.5 * ((100 - extRH) / 100)) : 0;
+                const intTemp = Math.max(targetTemp, extTemp + heatLoad - coolingDrop - (currentFans / 10) * 2.1);
+                const intRH = Math.min(95, extRH + (state.isPumpOn ? 11 : 4));
+
+                // 3. Scrubber Hydraulic Health Simulation (Area 2)
+                state.waterPH = parseFloat(Math.max(5.5, Math.min(8.6, state.waterPH * 0.82 + sc.ph * 0.18 + (Math.random() - 0.5) * 0.04)).toFixed(2));
+                state.waterEC = Math.round(Math.max(900, Math.min(3200, state.waterEC * 0.82 + sc.ec * 0.18 + (Math.random() - 0.5) * 14)));
+                const blowdownActive = state.waterEC > 2400;
+
+                state.tankLevel = parseFloat(Math.max(10, Math.min(95, state.tankLevel * 0.85 + sc.tank * 0.15 + (Math.random() - 0.5) * 0.15)).toFixed(1));
+                const flowRate = state.isPumpOn ? parseFloat(Math.max(0, sc.flow + (Math.random() - 0.5) * 0.5).toFixed(1)) : 0.0;
+                const linePress = state.isPumpOn ? parseFloat(Math.max(0, sc.linePress + (Math.random() - 0.5) * 0.08).toFixed(2)) : 0.0;
+                const nozzleClogged = state.isPumpOn && (flowRate < 12 || linePress > 3.1);
+
+                // 4. Inlet vs Outlet Odor & Removal Efficiency (Area 1)
+                const isFeedingTime = sc.feeding || ((hour === 8 || hour === 12 || hour === 16) && minutes < 30);
+                state.currentInletOdor = Math.max(2.2, Math.min(7.8, state.currentInletOdor * 0.8 + sc.inletOdor * 0.2 + (Math.random() - 0.5) * 0.08));
+
+                // Scrubber efficiency converges to scenario physics
+                const removalEff = Math.max(0.15, Math.min(0.90, sc.eff + (Math.random() - 0.5) * 0.018));
+
+                state.currentOutletOdor = Math.max(0.6, state.currentInletOdor * (1 - removalEff));
+                const predictedOdor = Math.min(6.5, state.currentOutletOdor + (isFeedingTime ? 0.45 : (state.isPumpOn ? -0.12 : 0.25)));
+
+                // Inlet vs Outlet NH3 & Other Air Quality Sensors
+                const inletNH3 = Math.max(8.0, 14 + (intTemp - 24) * 1.4 + state.currentInletOdor * 2.8);
+                const outletNH3 = Math.max(0.8, inletNH3 * (1 - removalEff));
+                const simH2S = Math.max(0.1, 0.22 + state.currentOutletOdor * 0.24 + (Math.random() * 0.06));
+                const simTVOC = Math.max(40, 75 + state.currentOutletOdor * 28 + (Math.random() * 6));
+                const simPM25 = Math.max(10, 22 + ((80 - intRH) * 0.42) + (Math.random() * 2.5));
+
+                // 5. Predictive Maintenance Counters (Area 3)
+                if (state.isPumpOn) state.runningHours.pump += 1 / 3600;
+                state.runningHours.tunnel += (currentFans / 10) / 3600;
+                if (state.isPumpOn && state.currentStaticPressure < 90) state.runningHours.booster += 1 / 3600;
+
+                const remainingPa = Math.max(0, cfg.dpClogged - state.currentStaticPressure);
+                const estRulDays = Math.max(0, Math.round(remainingPa / 2.2));
+
+                // 6. Control Logic & Alerts (respect Safety Lockout)
+                updateLockoutBanner(barnId);
+                const lockedOut = isBarnLockedOut(barnId);
+                if (lockedOut) {
+                    state.isPumpOn = false;
+                } else {
+                    runControlLogic(state.currentOutletOdor, state.currentStaticPressure, state.tankLevel, isFeedingTime);
+                }
+
+                let aiInsightKey = 'ai.insight.normal';
+                let camBehavior = 'Normal';
+                let camDist = 'Uniform';
+                if (state.tankLevel < cfg.tankMin) aiInsightKey = 'ai.insight.dryRun';
+                else if (isFeedingTime) { aiInsightKey = 'ai.insight.feeding'; camBehavior = 'Active Feeding'; }
+                else if (intRH > 85) aiInsightKey = 'ai.insight.wetLitter';
+                else if (intTemp > 32 && airSpeed < 1.5) { aiInsightKey = 'ai.insight.heatStress'; camBehavior = 'Heat Stress'; camDist = 'Clustered'; }
+                else if (state.currentStaticPressure > cfg.dpClogged) aiInsightKey = 'ai.insight.clogged';
+
+                const nowTime = Date.now();
+                if (!lockedOut && state.currentStaticPressure > cfg.dpClogged && nowTime - state.lastClCloggedToastTime > TOAST_COOLDOWN) {
+                    showToast('toast.criticalTitle', 'toast.cloggedMessage', 'filter-x', 'critical');
+                    addLogEntry('alarm', `Barn ${barnId} Filter ΔP ${state.currentStaticPressure.toFixed(0)} Pa > ${cfg.dpClogged} Pa`, 'critical');
+                    state.lastClCloggedToastTime = nowTime;
+                }
+                if (!lockedOut && state.currentOutletOdor > cfg.odorCritical && nowTime - state.lastOdorToastTime > TOAST_COOLDOWN) {
+                    showToast('toast.criticalTitle', 'toast.odorMessage', 'shield-alert', 'critical');
+                    addLogEntry('alarm', `Barn ${barnId} Outlet Odor ${state.currentOutletOdor.toFixed(1)} D/T > ${cfg.odorCritical} D/T`, 'critical');
+                    state.lastOdorToastTime = nowTime;
+                }
+
+                // 7. Update UI Elements
+                document.getElementById('dashboard-last-updated').textContent = now.toLocaleTimeString('th-TH');
+                document.getElementById('ai-insight-text').textContent = translations[lang][aiInsightKey];
+
+                // Area 1: Removal Efficiency Card
+                const effPct = (removalEff * 100).toFixed(1);
+                const effEl = document.getElementById('removal-eff-pct');
+                effEl.textContent = `${effPct}%`;
+                effEl.className = `text-3xl font-bold ${removalEff >= 0.65 ? 'text-emerald-400' : (removalEff >= 0.45 ? 'text-yellow-400' : 'text-red-400')}`;
+                const effBar = document.getElementById('removal-eff-bar');
+                effBar.style.width = `${effPct}%`;
+                effBar.className = `${removalEff >= 0.65 ? 'bg-emerald-500' : (removalEff >= 0.45 ? 'bg-yellow-500' : 'bg-red-500')} h-3 rounded-full transition-all duration-300`;
+
+                document.getElementById('val-inlet-odor').textContent = state.currentInletOdor.toFixed(2);
+                document.getElementById('val-outlet-odor').textContent = state.currentOutletOdor.toFixed(2);
+                document.getElementById('val-inlet-nh3').textContent = inletNH3.toFixed(1);
+                document.getElementById('val-outlet-nh3').textContent = outletNH3.toFixed(1);
+
+                // Area 2: Scrubber Health Card
+                const phEl = document.getElementById('val-water-ph');
+                phEl.textContent = state.waterPH.toFixed(1);
+                const phOptimal = state.waterPH >= 6.0 && state.waterPH <= 7.5;
+                phEl.className = `text-2xl font-bold mt-1 ${phOptimal ? 'text-cyan-400' : 'text-amber-400'}`;
+                document.getElementById('ph-status-sub').textContent = phOptimal ? 'Optimal (6.0-7.5)' : 'Adjust Acid/Water';
+                document.getElementById('ph-status-sub').className = `text-xs ${phOptimal ? 'text-green-400' : 'text-amber-400'}`;
+
+                document.getElementById('val-water-ec').textContent = state.waterEC.toLocaleString();
+                document.getElementById('ec-blowdown-sub').textContent = blowdownActive ? 'µS/cm • Blowdown ON' : 'µS/cm • Blowdown OFF';
+                document.getElementById('ec-blowdown-sub').className = `text-xs ${blowdownActive ? 'text-amber-400 font-semibold' : 'text-slate-400'}`;
+
+                const tankLow = state.tankLevel < cfg.tankMin;
+                document.getElementById('val-tank-level').textContent = `${state.tankLevel.toFixed(0)}%`;
+                document.getElementById('val-tank-level').className = `text-2xl font-bold mt-1 ${tankLow ? 'text-red-400' : 'text-emerald-400'}`;
+                document.getElementById('tank-level-bar').style.width = `${state.tankLevel}%`;
+                document.getElementById('tank-level-bar').className = `${tankLow ? 'bg-red-500' : 'bg-emerald-500'} h-1.5 rounded-full transition-all`;
+
+                document.getElementById('val-flow-rate').textContent = `${flowRate} L/m`;
+                document.getElementById('val-line-press').textContent = `${linePress} bar`;
+                const nozzleBadge = document.getElementById('nozzle-health-badge');
+                if (nozzleClogged) {
+                    nozzleBadge.textContent = 'Nozzle Clogged!';
+                    nozzleBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-red-900/60 border border-red-600 text-red-200 font-semibold';
+                } else {
+                    nozzleBadge.textContent = state.isPumpOn ? 'Nozzles: Spraying OK' : 'Nozzles: Standby';
+                    nozzleBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-green-900/50 border border-green-700 text-green-300 font-semibold';
+                }
+
+                // Area 3: Predictive Maintenance Card
+                const rulEl = document.getElementById('pm-rul-days');
+                rulEl.textContent = lang === 'th' ? `${estRulDays} วัน` : `${estRulDays} Days`;
+                rulEl.className = `text-lg font-bold ${estRulDays <= 3 ? 'text-red-400' : (estRulDays <= 7 ? 'text-amber-400' : 'text-emerald-400')}`;
+                const rulPct = Math.min(100, (estRulDays / 20) * 100);
+                document.getElementById('pm-rul-bar').style.width = `${rulPct}%`;
+                document.getElementById('pm-rul-bar').className = `${estRulDays <= 3 ? 'bg-red-500' : (estRulDays <= 7 ? 'bg-amber-500' : 'bg-emerald-500')} h-2.5 rounded-full transition-all`;
+                document.getElementById('pm-rul-advice').textContent = estRulDays <= 3
+                    ? (lang === 'th' ? 'แนะนำให้ล้างแผงกรองทันทีเพื่อลดภาระพัดลม' : 'Wash filter immediately to maintain airflow.')
+                    : (lang === 'th' ? 'อัตราการตันปกติ แนะนำวางแผนล้างตามรอบ' : 'Normal fouling rate. Schedule wash as planned.');
+
+                document.getElementById('pm-hrs-pump').textContent = `${state.runningHours.pump.toFixed(2)} hrs`;
+                document.getElementById('pm-hrs-tunnel').textContent = `${state.runningHours.tunnel.toFixed(2)} hrs`;
+                document.getElementById('pm-hrs-booster').textContent = `${state.runningHours.booster.toFixed(2)} hrs`;
+
+                // Behavioral, Camera & Air Quality
+                document.getElementById('feeding-status').textContent = translations[lang][isFeedingTime ? 'feeding.active' : 'feeding.normal'];
+                document.getElementById('lighting-status').textContent = translations[lang][(hour >= 6 && hour < 18) ? 'lighting.day' : 'lighting.dark'];
+                document.getElementById('water-status').textContent = translations[lang][intTemp > 29 ? 'watering.high' : 'watering.normal'];
+                const nh3El = document.getElementById('val-nh3');
+                nh3El.textContent = outletNH3.toFixed(1);
+                nh3El.className = `text-2xl font-bold ${outletNH3 > cfg.nh3Alert ? 'text-red-400' : (outletNH3 > cfg.nh3Alert * 0.65 ? 'text-yellow-400' : 'text-green-400')}`;
+                document.getElementById('val-h2s').textContent = simH2S.toFixed(2);
+                document.getElementById('val-tvoc').textContent = simTVOC.toFixed(0);
+                document.getElementById('val-pm25').textContent = simPM25.toFixed(0);
+
+                // System Status & Odor Gauge
+                const odorPct = Math.min(100, (state.currentOutletOdor / 5.0) * 100);
+                const odorGaugeEl = document.getElementById('odor-gauge');
+                odorGaugeEl.style.width = `${odorPct.toFixed(0)}%`;
+
+                let sysStatusKey = 'status.normal';
+                let gaugeColor = 'bg-status-normal';
+                if (state.currentStaticPressure > cfg.dpClogged) { sysStatusKey = 'status.cloggedFilter'; gaugeColor = 'bg-status-critical'; }
+                else if (state.currentOutletOdor > cfg.odorCritical) { sysStatusKey = 'status.criticalOdor'; gaugeColor = 'bg-status-critical'; }
+                else if (state.currentOutletOdor > 2.8) { sysStatusKey = 'status.warning'; gaugeColor = 'bg-status-warning'; }
+                document.getElementById('system-status-text').textContent = translations[lang][sysStatusKey];
+                odorGaugeEl.className = `${gaugeColor} h-3.5 rounded-full transition-all duration-300`;
+
+                // Pump & Operating Cost Tracker (Area 6)
+                const pumpStatusEl = document.getElementById('pump-status');
+                pumpStatusEl.textContent = state.isPumpOn ? 'ON' : 'OFF';
+                pumpStatusEl.className = `ml-auto font-semibold ${state.isPumpOn ? 'text-blue-400' : 'text-slate-400'}`;
+
+                const duty = state.isPumpOn ? Math.min(100, Math.round((state.currentInletOdor / 6) * 100)) : 0;
+                document.getElementById('pump-mode').textContent = state.isManualMode ? `Manual (${state.isPumpOn ? '100%' : '0%'})` : `AI (${duty}%)`;
+
+                const solLhr = state.isPumpOn ? 0.45 : 0.0;
+                const waterLhr = state.isPumpOn ? 4.5 : 0.0;
+                const powerKw = 0.8 + currentFans * 0.35 + (state.isPumpOn ? 0.65 : 0);
+                document.getElementById('solution-usage').textContent = `${solLhr.toFixed(2)} L/hr`;
+                document.getElementById('water-usage').textContent = `${waterLhr.toFixed(1)} L/hr`;
+                document.getElementById('power-usage').textContent = `${powerKw.toFixed(2)} kW`;
+
+                const estDailyCost = (solLhr * 14 * cfg.costSolution) + (powerKw * 24 * cfg.costPower);
+                document.getElementById('est-daily-cost').textContent = `฿${Math.round(estDailyCost).toLocaleString()} / day`;
+                document.getElementById('ai-cost-saving').textContent = state.isManualMode ? 'Manual' : 'AI Save ~28%';
+
+                // Filter Gauge & Internal/External Cards
+                document.getElementById('static-pressure-value').textContent = `${state.currentStaticPressure.toFixed(0)} Pa`;
+                document.getElementById('house-pressure-text').textContent = `${state.currentHousePressure.toFixed(0)} Pa`;
+                document.getElementById('sp-needle').style.transform = `rotate(${(state.currentStaticPressure / 100) * 180 - 90}deg)`;
+
+                const filterTextEl = document.getElementById('filter-status-text');
+                if (state.currentStaticPressure > cfg.dpClogged) {
+                    filterTextEl.textContent = translations[lang]['dashboard.filter.clogged'];
+                    filterTextEl.className = 'ml-auto font-semibold text-red-400';
+                } else if (state.currentStaticPressure > 50) {
+                    filterTextEl.textContent = translations[lang]['dashboard.filter.dirty'];
+                    filterTextEl.className = 'ml-auto font-semibold text-yellow-400';
+                } else {
+                    filterTextEl.textContent = translations[lang]['dashboard.filter.clean'];
+                    filterTextEl.className = 'ml-auto font-semibold text-green-400';
+                }
+                document.getElementById('booster-fan-status').textContent = (state.isPumpOn && state.currentStaticPressure < 90) ? 'ON (2/2)' : 'OFF (0/2)';
+
+                document.getElementById('internal-odor-value').textContent = `${state.currentInletOdor.toFixed(2)} D/T`;
+                document.getElementById('internal-temp-data').textContent = `${intTemp.toFixed(1)} °C`;
+                document.getElementById('internal-humidity-data').textContent = `${intRH.toFixed(1)} %RH`;
+                document.getElementById('air-speed-data').textContent = `${airSpeed.toFixed(2)} m/s`;
+                document.getElementById('fan-status').textContent = `${currentFans} / 10`;
+
+                document.getElementById('temp-data').textContent = `${extTemp.toFixed(1)} °C`;
+                document.getElementById('humidity-data').textContent = `${extRH.toFixed(1)} %RH`;
+                document.getElementById('wind-data').textContent = `${windSpeed} km/h`;
+                document.getElementById('wind-dir-data').textContent = `${windDirText} (${windDeg}°)`;
+                document.getElementById('weather-status').textContent = translations[lang][weatherKey];
+
+                // 8. Update Real-Time Charts
+                const timestamp = now.getTime();
+                if (odorChart) {
+                    odorChart.data.labels.push(timestamp);
+                    odorChart.data.datasets[0].data.push({ x: timestamp, y: state.currentInletOdor });
+                    odorChart.data.datasets[1].data.push({ x: timestamp, y: state.currentOutletOdor });
+                    odorChart.data.datasets[2].data.push({ x: timestamp, y: predictedOdor });
+                    odorChart.data.datasets[3].data.push({ x: timestamp, y: state.isPumpOn ? 1 : 0 });
+                    if (odorChart.data.labels.length > MAX_DATA_POINTS) {
+                        odorChart.data.labels.shift();
+                        odorChart.data.datasets.forEach(ds => ds.data.shift());
+                    }
+                    odorChart.update('none');
+                }
+                if (systemHealthChart) {
+                    systemHealthChart.data.labels.push(timestamp);
+                    systemHealthChart.data.datasets[0].data.push({ x: timestamp, y: state.currentStaticPressure });
+                    systemHealthChart.data.datasets[1].data.push({ x: timestamp, y: state.currentHousePressure });
+                    if (systemHealthChart.data.labels.length > MAX_DATA_POINTS) {
+                        systemHealthChart.data.labels.shift();
+                        systemHealthChart.data.datasets.forEach(ds => ds.data.shift());
+                    }
+                    systemHealthChart.update('none');
+                }
+                if (internalEnvChart) {
+                    internalEnvChart.data.labels.push(timestamp);
+                    internalEnvChart.data.datasets[0].data.push({ x: timestamp, y: state.currentInletOdor * 10 });
+                    internalEnvChart.data.datasets[1].data.push({ x: timestamp, y: intTemp });
+                    internalEnvChart.data.datasets[2].data.push({ x: timestamp, y: intRH });
+                    if (internalEnvChart.data.labels.length > MAX_DATA_POINTS) {
+                        internalEnvChart.data.labels.shift();
+                        internalEnvChart.data.datasets.forEach(ds => ds.data.shift());
+                    }
+                    internalEnvChart.update('none');
+                }
+            } catch (e) {
+                console.error('UPDATE_DATA_ERROR:', e);
+            }
+        }
+
+        // --- 10. Dashboard Controls & Settings Modal ---
+        function openSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            const cfg = appState.settings;
+            document.getElementById('set-odor-crit').value = cfg.odorCritical;
+            document.getElementById('set-dp-clogged').value = cfg.dpClogged;
+            document.getElementById('set-nh3-alert').value = cfg.nh3Alert;
+            document.getElementById('set-tank-min').value = cfg.tankMin;
+            document.getElementById('set-cost-sol').value = cfg.costSolution;
+            document.getElementById('set-cost-pwr').value = cfg.costPower;
+            document.getElementById('set-webhook-url').value = cfg.webhookUrl;
+            modal.classList.add('active');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal')?.classList.remove('active');
+        }
+
+        function saveSettingsFromModal() {
+            appState.settings.odorCritical = parseFloat(document.getElementById('set-odor-crit').value) || 4.0;
+            appState.settings.dpClogged = parseFloat(document.getElementById('set-dp-clogged').value) || 70;
+            appState.settings.nh3Alert = parseFloat(document.getElementById('set-nh3-alert').value) || 20;
+            appState.settings.tankMin = parseFloat(document.getElementById('set-tank-min').value) || 20;
+            appState.settings.costSolution = parseFloat(document.getElementById('set-cost-sol').value) || 85;
+            appState.settings.costPower = parseFloat(document.getElementById('set-cost-pwr').value) || 4.5;
+            appState.settings.webhookUrl = document.getElementById('set-webhook-url').value.trim();
+
+            saveDataToStorage();
+            closeSettingsModal();
+            addLogEntry('audit', `Updated Setpoints (Odor>${appState.settings.odorCritical}, ΔP>${appState.settings.dpClogged}Pa, NH3>${appState.settings.nh3Alert}ppm)`, 'info');
+            showToast('settings.title', 'Setpoints saved & applied', 'check-circle', 'online');
+        }
+
+        function setupControls() {
+            const toggle = document.getElementById('mode-toggle');
+            const modeLabel = document.getElementById('control-mode-label');
+
+            const syncModeUI = () => {
+                const controls = document.getElementById('manual-controls');
+                if (controls) controls.classList.toggle('hidden', !appState.dashboard.isManualMode);
+                if (modeLabel) {
+                    const key = appState.dashboard.isManualMode ? 'dashboard.modeManual' : 'dashboard.modeAI';
+                    modeLabel.textContent = translations[appState.currentLang][key];
+                    modeLabel.className = `text-xl font-semibold ${appState.dashboard.isManualMode ? 'text-amber-400' : 'text-purple-400'}`;
+                }
+            };
+
+            if (toggle) {
+                const newToggle = toggle.cloneNode(true);
+                toggle.parentNode.replaceChild(newToggle, toggle);
+                newToggle.addEventListener('change', e => {
+                    appState.dashboard.isManualMode = !e.target.checked;
+                    syncModeUI();
+                    addLogEntry('audit', `Switched control mode to ${appState.dashboard.isManualMode ? 'MANUAL' : 'AI-MODE'}`, 'info');
+                });
+                newToggle.checked = !appState.dashboard.isManualMode;
+                syncModeUI();
+            }
+
+            const bindBtn = (id, handler) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const clone = el.cloneNode(true);
+                el.parentNode.replaceChild(clone, el);
+                clone.addEventListener('click', handler);
+            };
+
+            bindBtn('back-to-overview-btn', showOverviewPage);
+            bindBtn('open-settings-btn', openSettingsModal);
+            bindBtn('close-settings-btn', closeSettingsModal);
+            bindBtn('cancel-settings-btn', closeSettingsModal);
+            bindBtn('save-settings-btn', saveSettingsFromModal);
+            bindBtn('export-csv-btn', exportReportCSV);
+
+            bindBtn('test-webhook-btn', () => {
+                const url = document.getElementById('set-webhook-url').value.trim();
+                addLogEntry('audit', `Webhook test triggered (${url ? 'Custom URL' : 'Simulated LINE/Telegram'})`, 'info');
+                showToast('Webhook Test', 'Test alert dispatched successfully (Simulated)', 'send', 'online');
+            });
+
+            bindBtn('manual-pump-on', () => {
+                if (appState.dashboard.isManualMode) {
+                    appState.dashboard.isPumpOn = true;
+                    addLogEntry('audit', 'Operator turned Scrubber Pump ON (Manual)', 'info');
+                    updateData(document.getElementById('dashboard-page').dataset.barnId);
+                }
+            });
+
+            bindBtn('manual-pump-off', () => {
+                if (appState.dashboard.isManualMode) {
+                    appState.dashboard.isPumpOn = false;
+                    addLogEntry('audit', 'Operator turned Scrubber Pump OFF (Manual)', 'info');
+                    updateData(document.getElementById('dashboard-page').dataset.barnId);
+                }
+            });
+
+            document.querySelectorAll('.report-btn').forEach(btn => {
+                const newBtn = btn.cloneNode(true);
+                btn.parentNode.replaceChild(newBtn, btn);
+                newBtn.addEventListener('click', e => updateReportCharts(e.currentTarget.dataset.range));
+            });
+
+            document.querySelectorAll('.log-filter-btn').forEach(btn => {
+                const newBtn = btn.cloneNode(true);
+                btn.parentNode.replaceChild(newBtn, btn);
+                newBtn.addEventListener('click', e => {
+                    appState.logFilter = e.currentTarget.dataset.filter;
+                    document.querySelectorAll('.log-filter-btn').forEach(b => {
+                        const active = b.dataset.filter === appState.logFilter;
+                        b.classList.toggle('bg-purple-600', active);
+                        b.classList.toggle('text-white', active);
+                        b.classList.toggle('bg-slate-700', !active);
+                        b.classList.toggle('text-slate-300', !active);
+                    });
+                    renderAlarmLogs();
+                });
+            });
+        }
+
+        // --- 11. Bootstrap on Window Load ---
+        window.addEventListener('load', () => {
+            loadDataFromStorage();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const barnId = urlParams.get('barn_id');
+
+            const farmNameInput = document.getElementById('farm-name-input');
+            if (farmNameInput) {
+                farmNameInput.value = appState.farmName;
+                farmNameInput.addEventListener('input', e => {
+                    appState.farmName = e.target.value.trim() || 'Odor System KSP';
+                    document.querySelectorAll('.farm-name-display').forEach(el => { el.textContent = appState.farmName; });
+                    saveDataToStorage();
+                });
+            }
+
+            document.getElementById('add-barn-btn')?.addEventListener('click', addNewBarn);
+            document.getElementById('lang-th')?.addEventListener('click', () => setLanguage('th'));
+            document.getElementById('lang-en')?.addEventListener('click', () => setLanguage('en'));
+            document.getElementById('lang-th-dash')?.addEventListener('click', () => setLanguage('th'));
+            document.getElementById('lang-en-dash')?.addEventListener('click', () => setLanguage('en'));
+
+            const simSelect = document.getElementById('wrOdorSimSelect');
+            if (simSelect) {
+                appState.simScenario = simSelect.value || 'normal';
+                simSelect.addEventListener('change', (e) => applyOdorSimScenario(e.target.value));
+            }
+
+            // Maintenance Center bindings
+            document.getElementById('wrOdorMaintBtn')?.addEventListener('click', openMaintenanceModal);
+            document.getElementById('close-maint-btn')?.addEventListener('click', () => {
+                document.getElementById('maintenance-modal')?.classList.remove('active');
+            });
+            document.querySelectorAll('.maint-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.maint-tab-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const tab = btn.dataset.maintTab;
+                    ['schedule', 'lockout', 'checklist'].forEach(t => {
+                        document.getElementById('maint-tab-' + t)?.classList.toggle('hidden', t !== tab);
+                    });
+                });
+            });
+            document.getElementById('maint-lockout-release-btn')?.addEventListener('click', () => {
+                if (appState.currentBarnId) toggleBarnMaintenance(appState.currentBarnId);
+            });
+            document.getElementById('maint-wo-submit')?.addEventListener('click', () => {
+                const barnId = parseInt(document.getElementById('maint-wo-barn')?.value || '1', 10);
+                const tech = (document.getElementById('maint-wo-tech')?.value || 'ช่างเทคนิค').trim();
+                const checked = Array.from(document.querySelectorAll('.maint-chk:checked')).map(c => c.value);
+                if (checked.length === 0) {
+                    showToast('toast.warningTitle', 'toast.odorMessage', 'alert-triangle', 'warning');
+                    return;
+                }
+                if (checked.includes('filter')) resetPmItem('filter');
+                if (checked.includes('nozzle')) resetPmItem('nozzle');
+                if (checked.includes('calib')) { resetPmItem('calib_ph'); resetPmItem('calib_gas'); }
+                if (checked.includes('test') && isBarnLockedOut(barnId)) toggleBarnMaintenance(barnId);
+                addLogEntry('audit', `Work Order ปิดงานเล้า ${barnId} โดย ${tech} (${checked.length} รายการ)`, 'info');
+                document.querySelectorAll('.maint-chk').forEach(c => { c.checked = false; });
+                document.getElementById('maintenance-modal')?.classList.remove('active');
+            });
+            updateMaintBadge();
+
+            setLanguage(appState.currentLang);
+
+            window.addEventListener('online', () => updateNetworkStatus(false));
+            window.addEventListener('offline', () => updateNetworkStatus(false));
+            updateNetworkStatus(true);
+
+            if (barnId) showDashboardPage(parseInt(barnId, 10));
+            else showOverviewPage();
+        });
+    </script>
+
+<script>
+(function () {
+  var key = 'sp_odor_theme';
+  var saved = 'light';
+  try { saved = localStorage.getItem(key) || 'light'; } catch (e) {}
+  function updateThemeBtnLabel() {
+    var b = document.getElementById('wrOdorThemeBtn');
+    if (!b) return;
+    var th = document.body.getAttribute('data-theme') || 'light';
+    var isEn = (typeof appState !== 'undefined' && appState.currentLang && appState.currentLang !== 'th');
+    b.textContent = isEn
+      ? (th === 'dark' ? '🌙 Dark Mode' : '☀️ Light Mode')
+      : (th === 'dark' ? '🌙 โหมดมืด' : '☀️ โหมดสว่าง');
+  }
+  window.__odorUpdateThemeBtnLabel = updateThemeBtnLabel;
+  function apply(th) {
+    document.body.setAttribute('data-theme', th);
+    updateThemeBtnLabel();
+    try { localStorage.setItem(key, th); } catch (e) {}
+    if (window.__odorApplyChartTheme) window.__odorApplyChartTheme(th);
+  }
+  apply(saved);
+  var btn = document.getElementById('wrOdorThemeBtn');
+  if (btn) btn.addEventListener('click', function () {
+    apply(document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
+<script src="maintenance_mode.js"></script>
+</body>
+</html>
